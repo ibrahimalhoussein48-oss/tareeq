@@ -103,6 +103,11 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="view">جارٍ التحميل…</div>
 <p id="msg" role="status"></p>
 </main>
+<script>
+// يكبّر الواجهة على الهاتف عندما يعرضها المتصفح بوضع سطح المكتب
+function fit(){const m=document.querySelector("main");m.style.zoom=matchMedia("(pointer:coarse)").matches&&innerWidth>=700&&innerHeight>innerWidth?innerWidth/480:""}
+addEventListener("resize",fit);fit();
+</script>
 <script type="module">
 const config={
   apiKey:"AIzaSyCBpOaB9suNpkJ9Qc6XZLCf1vhvPMEK2To",
