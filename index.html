@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo-192.png">
 <meta name="theme-color" content="#0b2a5b">
 <title>معهد طريق النجاح</title>
 <style>
@@ -428,14 +428,11 @@ async function teacher(){
     list("students",where("cls","==",cls)),
     list("records",where("cls","==",cls),where("date","==",day))]);
   students.sort(byName);
-  const absent=new Set(today.filter(r=>r.type==="abs").map(r=>r.sid));
   const mine=today.filter(r=>r.type==="mark"&&r.by===user.uid);
   const nameOf=id=>students.find(s=>s.id===id)?.name||"";
   view.innerHTML=header()+`<div class="form">
   <select id="cls" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),cls)}</select>
   <label>التاريخ <input type="date" id="day" value="${day}"></label></div>
-  <h2>غياب ${fmt(day)}</h2>`+students.map(s=>`<label class="row"><span>${esc(s.name)}</span><span><input type="checkbox" class="abs" value="${s.id}" ${absent.has(s.id)?"checked":""}> غائب</span></label>`).join("")+
-  `<p><button class="go" id="saveAbs">حفظ الغياب</button></p>
   <h2>العلامات</h2><div class="form">
   <input id="subj" placeholder="اسم المادة" aria-label="اسم المادة">
   <input id="test" placeholder="اسم الاختبار (مذاكرة، شفهي…)" aria-label="اسم الاختبار">
@@ -446,14 +443,6 @@ async function teacher(){
   bindOut();
   on("#cls",async el=>{cls=el.value;await teacher()},"change");
   on("#day",async el=>{day=el.value||day;await teacher()},"change");
-  on("#saveAbs",async()=>{
-    await Promise.all($$(".abs").map(box=>{
-      const ref=doc(db,"records",`${box.value}_${day}_abs`);
-      if(box.checked)return setDoc(ref,{type:"abs",sid:box.value,cls,date:day,by:user.uid});
-      if(absent.has(box.value))return deleteDoc(ref);
-    }));
-    await teacher(); say("تم حفظ الغياب.");
-  });
   on("#saveMarks",async()=>{
     const subj=$("#subj").value.trim(), test=$("#test").value.trim(), max=+$("#max").value;
     const filled=$$(".mark").filter(x=>x.value!=="");
