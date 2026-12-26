@@ -89,6 +89,7 @@ const bindOut=()=>on("#out",()=>signOut(auth));
 
 onAuthStateChanged(auth,run(async u=>{
   user=u; say("");
+  window.OneSignalDeferred?.push(os=>u?os.login(u.uid):os.logout());
   if(!u)return login();
   const snap=await getDoc(doc(db,"users",u.uid));
   if(!snap.exists()){await signOut(auth);return say("هذا الحساب غير مفعّل. راجع الإدارة.",true)}
@@ -264,21 +265,35 @@ async function addAttendance(students){
 
 /* ---------- إرسال الإشعارات ---------- */
 const SEND_URL="https://script.google.com/macros/s/AKfycbxAXajwQqEL0I7fxKXdhWnLkpjpq5DQtrfcYlGb4VvutP6AYVJXQ7CgOw6pQx9vDcp2_Q/exec";
-function addNotify(){
+function addNotify(students,users){
+  const classes=[...new Set(students.map(x=>x.cls))];
   view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="إرسال إشعار"><h2>إرسال إشعار</h2>
-  <p class="note">يصل إلى كل من وافق على الإشعارات.</p>
+  <p class="note">يصل إلى من وافق على الإشعارات وفتح التطبيق بحسابه.</p>
+  <label class="row"><strong>كل الشعب (الجميع)</strong><input type="checkbox" id="nAll" checked></label>`+
+  classes.map(c=>`<label class="row"><span>${esc(c)}</span><input type="checkbox" class="nCls" value="${esc(c)}"></label>`).join("")+`
   <div class="form"><input id="nTitle" maxlength="100" aria-label="العنوان" value="معهد طريق النجاح">
   <textarea id="nMsg" rows="3" maxlength="500" aria-label="نص الإشعار" placeholder="اكتب نص الإشعار" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
-  <button class="go" id="nSend">إرسال الإشعار للجميع</button></div></section>`);
+  <button class="go" id="nSend">إرسال الإشعار</button></div></section>`);
   on("#nSend",async()=>{
     const title=$("#nTitle").value.trim(), msg=$("#nMsg").value.trim();
     if(!title||!msg)return say("اكتب العنوان والنص.",true);
-    if(!confirm("إرسال هذا الإشعار للجميع؟"))return;
+    let ids=null, to="الجميع";
+    if(!$("#nAll").checked){
+      const sel=$$(".nCls:checked").map(x=>x.value);
+      if(!sel.length)return say("اختر شعبة واحدة على الأقل.",true);
+      const kids=new Set(students.filter(x=>sel.includes(x.cls)).map(x=>x.id));
+      ids=users.filter(u=>u.role==="parent"?(u.children||[]).some(k=>kids.has(k)):u.role==="teacher"&&(u.classes||[]).some(c=>sel.includes(c))).map(u=>u.id);
+      if(!ids.length)return say("لا توجد حسابات مرتبطة بهذه الشعب.",true);
+      to=sel.join("، ");
+    }
+    if(!confirm("إرسال هذا الإشعار إلى: "+to+"؟"))return;
     say("جارٍ الإرسال…");
-    const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),title,msg})});
+    const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:title,text:msg,ids})});
     const out=await res.json();
     if(out.ok){$("#nMsg").value="";say("تم الإرسال.")}else say("لم يُرسل الإشعار: "+out.message,true);
   });
+  on(".nCls",async()=>{$("#nAll").checked=!$$(".nCls:checked").length},"change");
+  on("#nAll",async el=>{if(el.checked)$$(".nCls").forEach(x=>x.checked=false)},"change");
 }
 
 /* ---------- التبويبات ---------- */
@@ -392,7 +407,7 @@ async function admin(){
   await addExams(students.map(x=>x.cls),true,admin);
   await addGroups(students);
   await addAttendance(students);
-  addNotify();
+  addNotify(students,users);
   await showRank(child);
   on("#addS",async()=>{
     const name=$("#sn").value.trim(), c=$("#sc").value.trim();
