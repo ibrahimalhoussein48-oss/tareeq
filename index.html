@@ -116,7 +116,7 @@ const config={
   appId:"1:176898777659:web:98f45aa70ec9a3f35e721e"
 };
 import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {getFirestore,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,collection,query,where} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
@@ -359,10 +359,31 @@ function addNotify(students,users){
   on("#nAll",async el=>{if(el.checked)$$(".nCls").forEach(x=>x.checked=false)},"change");
 }
 
+/* ---------- كلمة مرور المدير ---------- */
+function addPassword(){
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="كلمة المرور"><h2>تغيير كلمة المرور</h2><div class="form">
+  <input type="password" id="pwOld" autocomplete="current-password" placeholder="كلمة المرور الحالية" aria-label="كلمة المرور الحالية">
+  <input type="password" id="pwNew" autocomplete="new-password" placeholder="الجديدة (10 أحرف على الأقل)" aria-label="كلمة المرور الجديدة">
+  <input type="password" id="pwAgain" autocomplete="new-password" placeholder="أعد كتابة الجديدة" aria-label="تأكيد كلمة المرور">
+  <button class="go" id="pwSave">حفظ كلمة المرور</button></div></section>`);
+  on("#pwSave",async()=>{
+    const old=$("#pwOld").value, pw=$("#pwNew").value;
+    if(!old)return say("اكتب كلمة المرور الحالية.",true);
+    if(pw.length<10)return say("كلمة المرور الجديدة يجب أن تكون 10 أحرف على الأقل.",true);
+    if(pw!==$("#pwAgain").value)return say("كلمتا المرور غير متطابقتين.",true);
+    try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,old))}
+    catch(e){console.error(e);return say("كلمة المرور الحالية غير صحيحة، أو لا يوجد اتصال.",true)}
+    await updatePassword(auth.currentUser,pw);
+    $$("#pwOld,#pwNew,#pwAgain").forEach(x=>x.value="");
+    say("تم تغيير كلمة المرور.");
+  });
+}
+
 /* ---------- الشاشة الرئيسية ---------- */
 let tab="";
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONS={
+"كلمة المرور":"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
 "إضافة طالب":"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6",
 "إضافة حساب":"M15 7a4 4 0 1 0-3.9 5L3 20v1h4v-3h3v-3l2.5-2.500A4 4 0 0 0 15 7M16 6h.01",
 "التقرير الشهري":"M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7",
@@ -487,6 +508,7 @@ async function admin(){
   await addGroups(students);
   await addAttendance(students);
   addNotify(students,users);
+  addPassword();
   await showRank(child);
   on("#addS",async()=>{
     const name=$("#sn").value.trim(), c=$("#sc").value.trim();
