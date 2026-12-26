@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#2947a9">
+<meta name="theme-color" content="#0b2a5b">
 <title>معهد طريق النجاح</title>
 <style>
 :root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#17233d;--muted:#56627a;--line:#cdd7ea;--main:#2947a9;--on:#fff;--bad:#b3261e}
@@ -31,6 +31,35 @@ input[type=checkbox]{min-height:0;width:28px;height:28px}
 #tabs button.on{background:var(--main);color:var(--on);border-color:var(--main)}
 [hidden]{display:none!important}
 .alert{border:2px solid var(--bad);color:var(--bad);border-radius:8px;padding:12px;font-weight:bold;white-space:pre-line}
+
+:root{--navy:#0b2a5b;--gold:#c9992e}
+body{background:var(--bg)}
+main{padding-top:0}
+h1{background:#0b2a5b;color:#fff;text-align:center;margin:0 -16px 12px;padding:16px;font-size:1.35rem;border-radius:0 0 18px 18px}
+h2{color:var(--main)}
+input,select,textarea{border-radius:12px!important}
+button{border-radius:12px}
+button.go{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
+@media(prefers-color-scheme:dark){button.go{border-color:#9db4ff}}
+.row{border-radius:14px;border:1px solid var(--line)}
+.logo{width:170px;max-width:60%;display:block;margin:0 auto}
+.brand{text-align:center}.brand b{display:block;font-size:1.9rem;color:var(--main)}.brand span{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 20px #0b2a5b22}
+.card h2{text-align:center;margin-top:0}
+.motto{text-align:center;color:var(--gold);font-weight:bold;font-style:italic}
+#tabs{display:block;margin:0}
+.hello{margin:4px 0}.hello b{display:block;font-size:1.35rem;color:var(--main)}
+.banner{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#0b2a5b,#174a94);color:#f3c75a;border-radius:16px;padding:14px;font-weight:bold;margin:10px 0}
+.banner svg{width:56px;height:56px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#tabs .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:8px 4px;font-size:.92rem;line-height:1.4;font-weight:bold;color:var(--main);border-radius:16px;box-shadow:0 4px 12px #0b2a5b1c}
+.tiles svg{width:38px;height:38px}
+#tabs .tiles button.warn{border:2px solid var(--bad);color:var(--bad)}
+.bar{display:flex;align-items:center;gap:10px}.bar b{font-size:1.2rem;color:var(--main)}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(#dbe9fb,#fff 55%,#12396f);color:#0b2a5b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#splash b{font-size:2.3rem}#splash i{color:#8a6412;font-weight:bold}
+#splash u{width:40px;height:40px;border-radius:50%;border:4px solid #0b2a5b44;border-top-color:#0b2a5b;animation:spin 1s linear infinite;margin-top:40px}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -47,6 +76,14 @@ OneSignalDeferred.push(async function(OneSignal){
 </script>
 </head>
 <body>
+<div id="splash"><svg class="logo" viewBox="0 0 200 170" aria-hidden="true">
+<g fill="#c9992e"><g id="lf"><ellipse cx="30" cy="70" rx="6" ry="14" transform="rotate(-25 30 70)"/><ellipse cx="24" cy="96" rx="6" ry="14" transform="rotate(-45 24 96)"/><ellipse cx="32" cy="122" rx="6" ry="14" transform="rotate(-62 32 122)"/><ellipse cx="52" cy="142" rx="6" ry="14" transform="rotate(-80 52 142)"/></g><use href="#lf" transform="matrix(-1 0 0 1 200 0)"/></g>
+<path fill="#1f6fd0" stroke="#0b2a5b" stroke-width="7" stroke-linejoin="round" d="M44 82Q75 74 100 98Q125 74 156 82V136Q125 128 100 148Q75 128 44 136Z"/>
+<path fill="none" stroke="#0b2a5b" stroke-width="18" d="M100 146C70 120 138 100 100 56"/>
+<path fill="none" stroke="#e8b84a" stroke-width="3" stroke-dasharray="7 6" d="M100 146C70 120 138 100 100 56"/>
+<path fill="#0b2a5b" d="M100 8L158 30L100 52L42 30Z"/><path fill="#0b2a5b" d="M70 46Q100 62 130 46V62Q100 76 70 62Z"/>
+<path fill="none" stroke="#c9992e" stroke-width="4" d="M148 34V60"/><circle cx="148" cy="62" r="5" fill="#c9992e"/></svg><b>معهد طريق النجاح</b><span>من الصف التاسع حتى البكالوريا</span><i>طريقك نحو التفوق يبدأ من هنا</i><u></u></div>
+<script>setTimeout(()=>document.getElementById("splash")?.remove(),6000)</script>
 <main>
 <h1>معهد طريق النجاح</h1>
 <nav id="tabs"></nav>
@@ -88,20 +125,28 @@ const header=()=>`<div class="row"><span>${esc(me.name)}</span><button id="out">
 const bindOut=()=>on("#out",()=>signOut(auth));
 
 onAuthStateChanged(auth,run(async u=>{
-  user=u; say("");
+  user=u; say(""); tab="";
+  setTimeout(()=>$("#splash")?.remove(),900);
   window.OneSignalDeferred?.push(os=>u?os.login(u.uid):os.logout());
   if(!u)return login();
   const snap=await getDoc(doc(db,"users",u.uid));
   if(!snap.exists()){await signOut(auth);return say("هذا الحساب غير مفعّل. راجع الإدارة.",true)}
-  me=snap.data(); cls=""; child="";
+  me=snap.data(); cls=""; child=""; $("h1").hidden=false;
   await ({admin,teacher,parent}[me.role])();
 }));
 
 function login(){
-  view.innerHTML=`<h2>تسجيل الدخول</h2><div class="form">
+  view.innerHTML=`<div class="brand"><svg class="logo" viewBox="0 0 200 170" aria-hidden="true">
+<g fill="#c9992e"><g id="lf2"><ellipse cx="30" cy="70" rx="6" ry="14" transform="rotate(-25 30 70)"/><ellipse cx="24" cy="96" rx="6" ry="14" transform="rotate(-45 24 96)"/><ellipse cx="32" cy="122" rx="6" ry="14" transform="rotate(-62 32 122)"/><ellipse cx="52" cy="142" rx="6" ry="14" transform="rotate(-80 52 142)"/></g><use href="#lf2" transform="matrix(-1 0 0 1 200 0)"/></g>
+<path fill="#1f6fd0" stroke="#0b2a5b" stroke-width="7" stroke-linejoin="round" d="M44 82Q75 74 100 98Q125 74 156 82V136Q125 128 100 148Q75 128 44 136Z"/>
+<path fill="none" stroke="#0b2a5b" stroke-width="18" d="M100 146C70 120 138 100 100 56"/>
+<path fill="none" stroke="#e8b84a" stroke-width="3" stroke-dasharray="7 6" d="M100 146C70 120 138 100 100 56"/>
+<path fill="#0b2a5b" d="M100 8L158 30L100 52L42 30Z"/><path fill="#0b2a5b" d="M70 46Q100 62 130 46V62Q100 76 70 62Z"/>
+<path fill="none" stroke="#c9992e" stroke-width="4" d="M148 34V60"/><circle cx="148" cy="62" r="5" fill="#c9992e"/></svg><b>معهد طريق النجاح</b><span>من الصف التاسع حتى البكالوريا</span></div><div class="card"><h2>تسجيل الدخول</h2><div class="form">
   <input id="u" placeholder="اسم المستخدم" aria-label="اسم المستخدم" autocapitalize="none" autocomplete="username">
   <input id="p" type="password" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="current-password">
-  <button class="go" id="in">دخول</button></div>`;
+  <button class="go" id="in">دخول</button></div></div><p class="motto">معاً نحو مستقبل أفضل</p>`;
+  $("#tabs").innerHTML="";$("h1").hidden=true;
   on("#in",async()=>{
     say("جارٍ الدخول…");
     try{await signInWithEmailAndPassword(auth,email($("#u").value),$("#p").value)}
@@ -296,8 +341,23 @@ function addNotify(students,users){
   on("#nAll",async el=>{if(el.checked)$$(".nCls").forEach(x=>x.checked=false)},"change");
 }
 
-/* ---------- التبويبات ---------- */
+/* ---------- الشاشة الرئيسية ---------- */
 let tab="";
+const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS={
+"إضافة طالب":"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6",
+"إضافة حساب":"M15 7a4 4 0 1 0-3.9 5L3 20v1h4v-3h3v-3l2.5-2.500A4 4 0 0 0 15 7M16 6h.01",
+"التقرير الشهري":"M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7",
+"الطلاب":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M17 11a3 3 0 1 0-1-5.800M17 14c3 0 4 2 4 5",
+"الحسابات":"M4 5h16v14H4zM8.500 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.500 16c0-4 6-4 6 0M14 10h4M14 14h4",
+"إرسال إشعار":"M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4",
+"الرسائل":"M3 5h18v14H3zM3 6l9 7 9-7",
+"الغياب":"M5 5h14v16H5zM9 3v4M15 3v4M9 14l2 2 4-5",
+"العلامات":"M4 20V11h3v9M10.500 20V7h3v13M17 20V3h3v17",
+"الشعب":"M8 4h8v4a4 4 0 0 1-8 0zM8 5H4c0 3 2 5 4 5M16 5h4c0 3-2 5-4 5M12 12v5M8 21h8M10 17h4v4",
+"المذاكرات":"M4 20h4L20 8l-4-4L4 16zM14 6l4 4",
+"الدوام":"M4 6h16v15H4zM4 11h16M8 3v5M16 3v5M8 15h.01M12 15h.01M16 15h.01"};
+const CUP=`<svg viewBox="0 0 24 24" fill="#f3c75a" aria-hidden="true"><path d="M7 3h10v2h4c0 4-2 6-4.500 6.500C15.600 13 14.500 14 13 14.500V18h3v3H8v-3h3v-3.500C9.500 14 8.400 13 7.500 11.500 5 11 3 9 3 5h4zM5 7c.2 1.2 1 2 2 2.400V7zm12 0v2.400c1-.4 1.800-1.200 2-2.400z"/></svg>`;
 function tabify(){
   let group="";const names=[],extra=[],parts=[];
   for(const el of [...view.children].slice(1)){
@@ -305,12 +365,24 @@ function tabify(){
     if(el.tagName==="H2"){const t=el.textContent;group=t.startsWith("غياب")?"الغياب":t.startsWith("الطلاب")?"الطلاب":t;names.push(group)}
     parts.push([el,group]);
   }
-  const all=[...names,...extra];
-  const cur=all.find(n=>n.replace(" ❗","")===tab)||all[0];
-  parts.forEach(([el,g])=>el.hidden=g?g!==cur:extra.includes(cur));
-  $("#tabs").innerHTML=all.length<2?"":all.map(n=>`<button class="${n===cur?"on":""}" data-t="${esc(n.replace(" ❗",""))}">${esc(n)}</button>`).join("");
-  $$("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;say("");tabify();scrollTo(0,0)});
+  const all=[...names,...extra], menu=all.length>1, clean=n=>n.replace(" ❗","");
+  const cur=menu?all.find(n=>clean(n)===tab):all[0];
+  parts.forEach(([el,g])=>el.hidden=g?g!==cur:menu&&(!cur||extra.includes(cur)));
+  if(view.firstElementChild)view.firstElementChild.hidden=menu&&!!cur;
+  if(!menu){$("#tabs").innerHTML="";return}
+  if(cur){
+    $("#tabs").innerHTML=`<div class="bar"><button id="home">→ الرئيسية</button><b>${esc(clean(cur))}</b></div>`;
+    $("#home").onclick=()=>history.back();
+    return;
+  }
+  const who={admin:"الإدارة",teacher:"مدرّس",parent:"ولي أمر"}[me?.role]||"";
+  $("#tabs").innerHTML=`<p class="hello"><b>مرحباً، ${esc(me?.name)}</b><span class="note">${who}</span></p>
+  <div class="banner">${CUP}<span>أنت على الطريق الصحيح<br>استمر في الاجتهاد</span></div>
+  <div class="tiles">`+all.map(n=>`<button class="${n.includes("❗")?"warn":""}" data-t="${esc(clean(n))}">${icon(ICONS[clean(n)]||ICONS["التقرير الشهري"])}${esc(n)}</button>`).join("")+`</div>`;
+  $$("#tabs .tiles button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;history.pushState({tab},"");say("");tabify();scrollTo(0,0)});
 }
+// زر الرجوع في الهاتف يعيد إلى الرئيسية
+addEventListener("popstate",()=>{tab="";say("");tabify()});
 new MutationObserver(tabify).observe(view,{childList:true});
 
 /* ---------- ولي الأمر ---------- */
