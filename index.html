@@ -288,7 +288,18 @@ async function addGroups(students){
     const text=$("#msgText").value.trim(), sid=$("#msgTo").value;
     if(!text)return say("اكتب نص الرسالة.",true);
     await addDoc(collection(db,"messages"),{cls:grpCls,sid,text,toName:sid?group.find(x=>x.id===sid).name:"كل الشعبة",at:new Date().toISOString()});
-    await admin(); say("تم إرسال الرسالة.");
+    let note="تم إرسال الرسالة مع الإشعار.";
+    try{
+      const targets=new Set(sid?[sid]:group.map(x=>x.id));
+      const ids=(await list("users",where("role","==","parent"))).filter(u=>(u.children||[]).some(k=>targets.has(k))).map(u=>u.id);
+      if(!ids.length)note="حُفظت الرسالة، لكن لا يوجد حساب ولي أمر مرتبط.";
+      else{
+        const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:"معهد طريق النجاح",text:"لديك رسالة جديدة من الإدارة. افتح التطبيق لقراءتها.",ids})});
+        const out=await res.json();
+        if(!out.ok)note="حُفظت الرسالة، لكن لم يُرسل الإشعار: "+out.message;
+      }
+    }catch(e){console.error(e);note="حُفظت الرسالة، لكن لم يُرسل الإشعار."}
+    await admin(); say(note,!note.startsWith("تم"));
   });
   on(".delM",async el=>{if(confirm("حذف هذه الرسالة؟")){await deleteDoc(doc(db,"messages",el.dataset.id));await admin();say("تم الحذف.")}});
 }
