@@ -73,6 +73,10 @@ h1{margin:0 -12px 12px;padding:22px;font-size:1.6rem}
 .tiles button:nth-child(6n+4) svg{background:#7a4fc422;color:#8a5fd6}
 .tiles button:nth-child(6n+5) svg{background:#c0494922;color:#d05353}
 .tiles button:nth-child(6n) svg{background:#0f8ea022;color:#0f8ea0}
+h1{position:relative;padding-left:74px!important;padding-right:74px!important}
+#bell{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:60px;height:60px;min-height:60px;padding:11px;border-radius:50%;background:#fff;color:#0b2a5b;border:3px solid #f3c75a}
+#bell svg{width:100%;height:100%;display:block}
+#bell.off::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -82,7 +86,7 @@ OneSignalDeferred.push(async function(OneSignal){
     appId:"ee51c5bf-6361-4ec2-950e-c8d3b99ff6ae",
     serviceWorkerPath:"tareeq/OneSignalSDKWorker.js",
     serviceWorkerParam:{scope:"/tareeq/"},
-    notifyButton:{enable:true}
+    notifyButton:{enable:false}
   });
   OneSignal.Slidedown.promptPush();
 });
@@ -98,7 +102,7 @@ OneSignalDeferred.push(async function(OneSignal){
 <path fill="none" stroke="#c9992e" stroke-width="4" d="M148 34V60"/><circle cx="148" cy="62" r="5" fill="#c9992e"/></svg><b>معهد طريق النجاح</b><span>من الصف التاسع حتى البكالوريا</span><i>طريقك نحو التفوق يبدأ من هنا</i><u></u></div>
 <script>setTimeout(()=>document.getElementById("splash")?.remove(),6000)</script>
 <main>
-<h1>معهد طريق النجاح</h1>
+<h1>معهد طريق النجاح<button id="bell" aria-label="تفعيل الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4"/></svg></button></h1>
 <nav id="tabs"></nav>
 <div id="view">جارٍ التحميل…</div>
 <p id="msg" role="status"></p>
@@ -433,6 +437,23 @@ function tabify(){
 }
 // زر الرجوع في الهاتف يعيد إلى الرئيسية
 addEventListener("popstate",()=>{tab="";say("");tabify()});
+/* ---------- زر الجرس ---------- */
+const bell=$("#bell");
+window.OneSignalDeferred?.push(os=>{
+  const paint=()=>bell.classList.toggle("off",!os.User.PushSubscription.optedIn);
+  os.User.PushSubscription.addEventListener("change",paint);paint();
+});
+bell.onclick=()=>{
+  if(!window.OneSignal?.Notifications)return say("خدمة الإشعارات لم تُحمّل بعد. تأكد من الإنترنت وحاول مجدداً.",true);
+  run(async()=>{
+    const os=window.OneSignal;
+    await os.Notifications.requestPermission();
+    if(!os.Notifications.permission)return say("الإشعارات محظورة. فعّلها من إعدادات الهاتف للتطبيق ولمتصفح Chrome.",true);
+    await os.User.PushSubscription.optIn();
+    bell.classList.remove("off");say("الإشعارات مفعّلة على هذا الهاتف.");
+  })();
+};
+
 new MutationObserver(tabify).observe(view,{childList:true});
 
 /* ---------- ولي الأمر ---------- */
