@@ -77,6 +77,9 @@ h1{position:relative;padding-left:74px!important;padding-right:74px!important}
 #bell{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:60px;height:60px;min-height:60px;padding:11px;border-radius:50%;background:#fff;color:#0b2a5b;border:3px solid #f3c75a}
 #bell svg{width:100%;height:100%;display:block}
 #bell.off::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f}
+#count{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:#d32f2f;color:#fff;font:bold .8rem/26px sans-serif;padding:0 5px}
+#inbox{position:fixed;inset:0;z-index:5000;overflow:auto;background:var(--bg);padding:14px}
+#inbox .box{max-width:560px;margin:auto}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -102,7 +105,8 @@ OneSignalDeferred.push(async function(OneSignal){
 <path fill="none" stroke="#c9992e" stroke-width="4" d="M148 34V60"/><circle cx="148" cy="62" r="5" fill="#c9992e"/></svg><b>معهد طريق النجاح</b><span>من الصف التاسع حتى البكالوريا</span><i>طريقك نحو التفوق يبدأ من هنا</i><u></u></div>
 <script>setTimeout(()=>document.getElementById("splash")?.remove(),6000)</script>
 <main>
-<h1>معهد طريق النجاح<button id="bell" aria-label="تفعيل الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4"/></svg></button></h1>
+<h1>معهد طريق النجاح<button id="bell" aria-label="تفعيل الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4"/></svg><span id="count" hidden></span></button></h1>
+<div id="inbox" hidden></div>
 <nav id="tabs"></nav>
 <div id="view">جارٍ التحميل…</div>
 <p id="msg" role="status"></p>
@@ -147,7 +151,7 @@ const header=()=>`<div class="row"><span>${esc(me.name)}</span><button id="out">
 const bindOut=()=>on("#out",()=>signOut(auth));
 
 onAuthStateChanged(auth,run(async u=>{
-  user=u; say(""); tab="";
+  user=u; say(""); tab=""; me=null; notices=[]; $("#inbox").hidden=true;
   setTimeout(()=>$("#splash")?.remove(),900);
   window.OneSignalDeferred?.push(os=>u?os.login(u.uid):os.logout());
   if(!u)return login();
@@ -155,6 +159,7 @@ onAuthStateChanged(auth,run(async u=>{
   if(!snap.exists()){await signOut(auth);return say("هذا الحساب غير مفعّل. راجع الإدارة.",true)}
   me=snap.data(); cls=""; child=""; $("h1").hidden=false;
   await ({admin,teacher,parent}[me.role])();
+  loadNotices().catch(console.error);
 }));
 
 function login(){
@@ -298,6 +303,7 @@ async function addGroups(students){
       const ids=(await list("users",where("role","==","parent"))).filter(u=>(u.children||[]).some(k=>targets.has(k))).map(u=>u.id);
       if(!ids.length)note="حُفظت الرسالة، لكن لا يوجد حساب ولي أمر مرتبط.";
       else{
+        await saveNotice("رسالة من الإدارة",text,ids);
         const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:"معهد طريق النجاح",text:"لديك رسالة جديدة من الإدارة. افتح التطبيق لقراءتها.",ids})});
         const out=await res.json();
         if(!out.ok)note="حُفظت الرسالة، لكن لم يُرسل الإشعار: "+out.message;
@@ -366,9 +372,10 @@ function addNotify(students,users){
     }
     if(!confirm("إرسال هذا الإشعار إلى: "+to+"؟"))return;
     say("جارٍ الإرسال…");
+    await saveNotice(title,msg,ids);
     const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:title,text:msg,ids})});
     const out=await res.json();
-    if(out.ok){$("#nMsg").value="";say("تم الإرسال.")}else say("لم يُرسل الإشعار: "+out.message,true);
+    if(out.ok){$("#nMsg").value="";say("تم الإرسال.")}else say("حُفظ في قائمة الإشعارات داخل التطبيق، لكن لم يصل إلى الهواتف: "+out.message,true);
   });
   on(".nCls",async()=>{$("#nAll").checked=!$$(".nCls:checked").length},"change");
   on("#nAll",async el=>{if(el.checked)$$(".nCls").forEach(x=>x.checked=false)},"change");
@@ -443,7 +450,7 @@ window.OneSignalDeferred?.push(os=>{
   const paint=()=>bell.classList.toggle("off",!os.User.PushSubscription.optedIn);
   os.User.PushSubscription.addEventListener("change",paint);paint();
 });
-bell.onclick=()=>{
+const enablePush=()=>{
   if(!window.OneSignal?.Notifications)return say("خدمة الإشعارات لم تُحمّل بعد. تأكد من الإنترنت وحاول مجدداً.",true);
   run(async()=>{
     const os=window.OneSignal;
@@ -453,6 +460,41 @@ bell.onclick=()=>{
     bell.classList.remove("off");say("الإشعارات مفعّلة على هذا الهاتف.");
   })();
 };
+
+/* ---------- صندوق الإشعارات ---------- */
+let notices=[];
+const seenKey=()=>"seen_"+user.uid;
+const lastSeen=()=>{try{return localStorage.getItem(seenKey())||""}catch{return ""}};
+function badge(){
+  const n=user&&me?.role!=="admin"?notices.filter(x=>x.at>lastSeen()).length:0;
+  $("#count").textContent=n>99?"99+":n; $("#count").hidden=!n;
+}
+async function loadNotices(){
+  if(!user||!me)return;
+  const got=me.role==="admin"?[await list("notices")]
+    :await Promise.all([user.uid,"all"].map(k=>list("notices",where("to","array-contains",k))));
+  notices=[...new Map(got.flat().map(x=>[x.id,x])).values()].sort((a,b)=>b.at.localeCompare(a.at));
+  badge();
+}
+const saveNotice=(title,text,ids)=>addDoc(collection(db,"notices"),{title,text,to:ids||["all"],at:new Date().toISOString()});
+function drawInbox(err){
+  const since=lastSeen();
+  $("#inbox").innerHTML=`<div class="box"><div class="bar"><button id="closeBox">→ رجوع</button><b>الإشعارات</b></div>
+  <p><button class="go" id="pushOn" style="width:100%">تفعيل إشعارات الهاتف</button></p>`+
+  (err?`<p class="bad">${err}</p>`:notices.map(x=>`<div class="row"><span style="white-space:pre-line"><strong>${me.role!=="admin"&&x.at>since?"● ":""}${esc(x.title)}</strong><br>${esc(x.text)}<br><span class="note">${new Date(x.at).toLocaleString("ar",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</span></span>${me.role==="admin"?`<button class="delN" data-id="${esc(x.id)}">حذف</button>`:""}</div>`).join("")||`<p class="note">لا توجد إشعارات بعد.</p>`)+`</div>`;
+  $("#closeBox").onclick=()=>$("#inbox").hidden=true;
+  $("#pushOn").onclick=enablePush;
+  $$(".delN").forEach(b=>b.onclick=run(async()=>{if(!confirm("حذف هذا الإشعار من القائمة؟"))return;await deleteDoc(doc(db,"notices",b.dataset.id));await loadNotices();drawInbox()}));
+}
+bell.onclick=async()=>{
+  if(!user||!me)return;
+  $("#inbox").hidden=false;
+  let err="";
+  try{await loadNotices()}catch(e){console.error(e);err="تعذر تحميل الإشعارات. تأكد من الإنترنت ومن نشر قواعد الحماية الجديدة."}
+  drawInbox(err);
+  if(!err){try{localStorage.setItem(seenKey(),new Date().toISOString())}catch{}badge()}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadNotices().catch(console.error)});
 
 new MutationObserver(tabify).observe(view,{childList:true});
 
