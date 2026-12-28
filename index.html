@@ -158,7 +158,9 @@ onAuthStateChanged(auth,run(async u=>{
   if(!u)return login();
   const snap=await getDoc(doc(db,"users",u.uid));
   if(!snap.exists()){await signOut(auth);return say("هذا الحساب غير مفعّل. راجع الإدارة.",true)}
-  me=snap.data(); cls=""; child=""; $("h1").hidden=false;
+  me=snap.data();
+  if(me.disabled){me=null;window.OneSignalDeferred?.push(os=>os.logout());await signOut(auth);return say("هذا الحساب موقوف. راجع الإدارة.",true)}
+  cls=""; child=""; $("h1").hidden=false;
   await ({admin,teacher,parent}[me.role])();
   loadNotices().catch(console.error);
 }));
@@ -301,7 +303,7 @@ async function addGroups(students){
     let note="تم إرسال الرسالة مع الإشعار.";
     try{
       const targets=new Set(sid?[sid]:group.map(x=>x.id));
-      const ids=(await list("users",where("role","==","parent"))).filter(u=>(u.children||[]).some(k=>targets.has(k))).map(u=>u.id);
+      const ids=(await list("users",where("role","==","parent"))).filter(u=>!u.disabled&&(u.children||[]).some(k=>targets.has(k))).map(u=>u.id);
       if(!ids.length)note="حُفظت الرسالة، لكن لا يوجد حساب ولي أمر مرتبط.";
       else{
         await saveNotice("رسالة من الإدارة",text,ids);
@@ -367,7 +369,7 @@ function addNotify(students,users){
       const sel=$$(".nCls:checked").map(x=>x.value);
       if(!sel.length)return say("اختر شعبة واحدة على الأقل.",true);
       const kids=new Set(students.filter(x=>sel.includes(x.cls)).map(x=>x.id));
-      ids=users.filter(u=>u.role==="parent"?(u.children||[]).some(k=>kids.has(k)):u.role==="teacher"&&(u.classes||[]).some(c=>sel.includes(c))).map(u=>u.id);
+      ids=users.filter(u=>!u.disabled).filter(u=>u.role==="parent"?(u.children||[]).some(k=>kids.has(k)):u.role==="teacher"&&(u.classes||[]).some(c=>sel.includes(c))).map(u=>u.id);
       if(!ids.length)return say("لا توجد حسابات مرتبطة بهذه الشعب.",true);
       to=sel.join("، ");
     }
@@ -680,7 +682,7 @@ async function admin(){
   <h2>التقرير الشهري</h2><div class="form"><select id="child" aria-label="الطالب">${opts([["","اختر طالباً"],...students.map(s=>[s.id,s.name])],child)}</select></div>
   ${child?monthPick()+report(records):""}
   <h2>الطلاب (${students.length})</h2>`+students.map(s=>`<div class="row"><span>${esc(s.name)} <span class="note">${esc(s.cls)}</span></span><button class="delS" data-id="${s.id}">حذف</button></div>`).join("")+
-  `<h2>الحسابات</h2>`+users.filter(u=>u.role!=="admin").map(u=>`<div class="row"><span>${esc(u.name)} <span class="note">${roles[u.role]}، ${esc(u.username)}</span></span><button class="delU" data-id="${u.id}">إيقاف</button></div>`).join("");
+  `<h2>الحسابات</h2>`+users.filter(u=>u.role!=="admin").map(u=>`<div class="row" style="flex-wrap:wrap"><span>${esc(u.name)} <span class="note">${roles[u.role]}، ${esc(u.username)}</span>${u.disabled?' <strong class="bad">موقوف</strong>':""}</span><span><button class="togU" data-id="${u.id}">${u.disabled?"إعادة تفعيل":"إيقاف"}</button> <button class="delU bad" data-id="${u.id}">حذف نهائي</button></span></div>`).join("");
   bindOut();
   on("#child",async el=>{child=el.value;await admin()},"change");
   on("#month",async el=>{month=el.value||month;await admin()},"change");
@@ -722,7 +724,21 @@ async function admin(){
     if(child===el.dataset.id)child="";
     await admin(); say("تم الحذف.");
   });
-  on(".delU",async el=>{if(confirm("إيقاف هذا الحساب؟")){await deleteDoc(doc(db,"users",el.dataset.id));await admin();say("تم إيقاف الحساب.")}});
+  on(".togU",async el=>{
+    const u=users.find(x=>x.id===el.dataset.id), stop=!u.disabled;
+    if(!confirm((stop?"إيقاف":"إعادة تفعيل")+" حساب "+u.name+"؟"))return;
+    await setDoc(doc(db,"users",u.id),{disabled:stop},{merge:true});
+    await admin(); say(stop?"تم إيقاف الحساب.":"تمت إعادة تفعيل الحساب.");
+  });
+  on(".delU",async el=>{
+    const u=users.find(x=>x.id===el.dataset.id);
+    if(!confirm("حذف حساب "+u.name+" نهائياً؟ لا يمكن التراجع."))return;
+    say("جارٍ الحذف…");
+    const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),deleteUid:u.id})});
+    const out=await res.json();
+    if(!out.ok)return say("لم يُحذف الحساب: "+out.message,true);
+    await deleteDoc(doc(db,"users",u.id)); await admin(); say("تم حذف الحساب نهائياً.");
+  });
 }
 </script>
 </body>
