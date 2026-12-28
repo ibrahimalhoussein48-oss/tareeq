@@ -186,13 +186,18 @@ function login(){
 
 /* ---------- التقرير الشهري ---------- */
 function report(records){
-  const m=records.filter(r=>r.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+  const m=records.filter(r=>r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
   const subs={};
-  m.filter(r=>r.type==="mark").forEach(r=>{const s=subs[r.subj]??={val:0,max:0};s.val+=r.val;s.max+=r.max});
+  m.filter(r=>r.type==="mark").forEach(r=>(subs[r.subj]??=[]).push(r));
   const n=x=>+x.toFixed(2);
-  return `<div class="row"><span>أيام الغياب</span><span>${m.filter(r=>r.type==="abs").length}</span></div>
-  <h3>محصلة المواد</h3>`+(Object.entries(subs).map(([k,s])=>`<div class="row"><span>${esc(k)}</span><span>${n(s.val)} من ${n(s.max)} (${(s.val/s.max*100).toFixed(1)}%)</span></div>`).join("")||`<p class="note">لا توجد علامات في هذا الشهر.</p>`)+
-  `<h3>التفاصيل</h3>`+(m.map(r=>`<div class="row"><span class="${r.type==="abs"?"bad":""}">${r.type==="abs"?"غياب":`${esc(r.subj)}، ${esc(r.test)}: ${r.val} من ${r.max}`}</span><span class="note">${fmt(r.date)}</span></div>`).join("")||`<p class="note">لا يوجد سجل.</p>`);
+  const abs=m.filter(r=>r.type==="abs");
+  return `<div class="row"><span>أيام الغياب</span><span>${abs.length}</span></div>
+  <h3>علامات المذاكرات</h3>`+(Object.entries(subs).map(([k,a])=>{
+    const val=a.reduce((t,e)=>t+e.val,0), max=a.reduce((t,e)=>t+e.max,0);
+    return `<h3>${esc(k)}</h3>`+a.map(e=>`<div class="row"><span>${esc(e.test)}</span><strong>${e.val} من ${e.max}</strong></div>`).join("")+
+    `<div class="row" style="border-color:var(--gold)"><strong>المحصلة</strong><strong>${n(val)} من ${n(max)} (${(val/max*100).toFixed(1)}%)</strong></div>`;
+  }).join("")||`<p class="note">لا توجد علامات في هذا الشهر.</p>`)+
+  (abs.length?`<h3>تواريخ الغياب</h3>`+abs.map(e=>`<div class="row"><span class="bad">${fmt(e.date)}</span></div>`).join(""):"");
 }
 const monthPick=()=>`<div class="form"><label>الشهر <input type="month" id="month" value="${month}"></label></div>`;
 
@@ -404,6 +409,112 @@ function addPassword(){
   });
 }
 
+/* ---------- الملفات (صور و PDF) ---------- */
+let fileCls="";
+const PART=700000, MAX_PDF=10*1024*1024;
+const toDataUrl=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(blob)});
+async function shrink(file){
+  const img=await createImageBitmap(file);
+  for(let side=1600;side>=800;side-=400){
+    const k=Math.min(1,side/Math.max(img.width,img.height)), c=document.createElement("canvas");
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(res=>c.toBlob(res,"image/jpeg",0.8));
+    if(blob.size<=700*1024||side===800)return blob;
+  }
+}
+async function fileBlob(f){
+  const parts=await list("fileParts",where("fid","==",f.id),where("cls","==",f.cls));
+  if(parts.length!==f.parts)throw new Error("incomplete");
+  const b64=parts.sort((a,b)=>a.n-b.n).map(x=>x.data).join("");
+  return new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:f.type});
+}
+async function addFiles(classes,canSend,again){
+  classes=[...new Set(classes.filter(Boolean))];
+  if(!classes.length)return;
+  if(!classes.includes(fileCls))fileCls=classes[0];
+  let files=[];
+  try{files=await list("files",where("cls","==",fileCls))}
+  catch(e){console.error(e);return say("تعذر تحميل الملفات. تأكد من نشر قواعد الحماية الجديدة.",true)}
+  files.sort((a,b)=>b.at.localeCompare(a.at));
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="الملفات"><h2>الملفات</h2>
+  <div class="form"><select id="fileCls" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),fileCls)}</select></div>`+
+  (files.map(f=>`<div class="row" style="flex-wrap:wrap"><span><strong>${esc(f.name)}</strong><br><span class="note">${fmt(f.at.slice(0,10))}</span></span><span>${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">فتح الرابط</a>`:`<button class="openF" data-id="${esc(f.id)}">فتح</button>`}${canSend&&(me.role==="admin"||f.by===user.uid)?` <button class="delF bad" data-id="${esc(f.id)}">حذف</button>`:""}</span></div>`).join("")||`<p class="note">لا توجد ملفات لهذه الشعبة.</p>`)+
+  `<div id="fileOut"></div>`+
+  (canSend?`<h3>إرسال ملف</h3><div class="form"><input type="file" id="fileIn" accept="image/*,application/pdf" aria-label="اختر صورة أو PDF">
+  <input id="linkUrl" inputmode="url" placeholder="أو الصق رابطاً (https://…)" aria-label="رابط الملف">
+  <input id="linkName" placeholder="عنوان الرابط" aria-label="عنوان الرابط">
+  <p class="note">PDF حتى 10 ميغابايت. للملفات الأكبر الصق رابط Google Drive بدل اختيار ملف.</p>`+
+  classes.map(c=>`<label class="row"><span>${esc(c)}</span><input type="checkbox" class="fCls" value="${esc(c)}" ${c===fileCls?"checked":""}></label>`).join("")+
+  `<button class="go" id="fileSend">إرسال الملف</button></div>`:"")+`</section>`);
+  on("#fileCls",async el=>{fileCls=el.value;await again()},"change");
+  on(".openF",async el=>{
+    const f=files.find(x=>x.id===el.dataset.id); say("جارٍ التحميل…");
+    const blob=await fileBlob(f), url=URL.createObjectURL(blob);
+    $("#fileOut").innerHTML=`<h3>${esc(f.name)}</h3>`+(f.type.startsWith("image/")?`<img src="${url}" alt="${esc(f.name)}" style="width:100%">`:"")+`<p><button class="go" id="fileSave" style="width:100%">تنزيل الملف</button></p>`;
+    $("#fileSave").onclick=()=>download(blob,f.name);
+    $("#fileOut").scrollIntoView(); say("");
+  });
+  on(".delF",async el=>{
+    if(!confirm("حذف هذا الملف؟"))return;
+    const parts=await list("fileParts",where("fid","==",el.dataset.id),where("cls","==",fileCls));
+    await deleteDoc(doc(db,"files",el.dataset.id));
+    await Promise.all(parts.map(x=>deleteDoc(doc(db,"fileParts",x.id))));
+    await again(); say("تم حذف الملف.");
+  });
+  on("#fileSend",async()=>{
+    const file=$("#fileIn").files[0], sel=$$(".fCls:checked").map(x=>x.value);
+    const link=$("#linkUrl").value.trim(), linkName=$("#linkName").value.trim();
+    if(!file&&!link)return say("اختر ملفاً أو الصق رابطاً.",true);
+    if(!file&&(!/^https:\/\/\S+$/.test(link)||!linkName))return say("اكتب رابطاً يبدأ بـ https وعنواناً له.",true);
+    if(!sel.length)return say("اختر شعبة واحدة على الأقل.",true);
+    const isImg=!!file&&file.type.startsWith("image/");
+    if(file&&!isImg&&file.type!=="application/pdf")return say("يُسمح بالصور وملفات PDF فقط.",true);
+    if(file&&!isImg&&file.size>MAX_PDF)return say("ملف PDF أكبر من 10 ميغابايت. ارفعه إلى Google Drive وأرسل رابطه.",true);
+    say("جارٍ الإرسال… لا تغلق التطبيق.");
+    const blob=!file?null:isImg?await shrink(file):file;
+    const b64=blob?(await toDataUrl(blob)).split(",")[1]:"", count=Math.ceil(b64.length/PART);
+    const name=!file?linkName:isImg?file.name.replace(/\.[^.]*$/,"")+".jpg":file.name;
+    for(const c of sel){
+      const ref=doc(collection(db,"files"));
+      for(let n=0;n<count;n++)await setDoc(doc(db,"fileParts",ref.id+"_"+n),{fid:ref.id,cls:c,by:user.uid,n,data:b64.slice(n*PART,(n+1)*PART)});
+      await setDoc(ref,{cls:c,by:user.uid,name,parts:count,at:new Date().toISOString(),...(file?{type:isImg?"image/jpeg":"application/pdf"}:{url:link})});
+    }
+    let note="تم إرسال الملف.";
+    if(me.role==="admin"){
+      try{
+        const [studs,parents]=await Promise.all([list("students"),list("users",where("role","==","parent"))]);
+        const kids=new Set(studs.filter(x=>sel.includes(x.cls)).map(x=>x.id));
+        const ids=parents.filter(u=>!u.disabled&&(u.children||[]).some(k=>kids.has(k))).map(u=>u.id);
+        if(ids.length){
+          const text="ملف جديد من الإدارة: "+name;
+          await saveNotice("معهد طريق النجاح",text,ids);
+          await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:"معهد طريق النجاح",text,ids})});
+        }
+      }catch(e){console.error(e);note="تم إرسال الملف، لكن لم يُرسل الإشعار."}
+    }
+    await again(); say(note);
+  });
+}
+
+/* ---------- تصنيف الحسابات ---------- */
+let accGrp="";
+function accountsHtml(students,users){
+  const cl=Object.fromEntries(students.map(x=>[x.id,x]));
+  const classes=[...new Set(students.map(x=>x.cls))];
+  const teachers=users.filter(u=>u.role==="teacher");
+  const parents=users.filter(u=>u.role==="parent");
+  const inClass=c=>parents.filter(u=>(u.children||[]).some(k=>cl[k]?.cls===c));
+  const loose=parents.filter(u=>!(u.children||[]).some(k=>cl[k]));
+  const groups=[["t","المدرسون",teachers],...classes.map(c=>["c:"+c,"أهالي "+c,inClass(c)]),...(loose.length?[["x","بلا شعبة",loose]]:[])];
+  const cur=groups.find(g=>g[0]===accGrp)||groups[0]; accGrp=cur[0];
+  return `<div class="form"><select id="accGrp" aria-label="تصنيف الحسابات">${opts(groups.map(g=>[g[0],`${g[1]} (${g[2].length})`]),accGrp)}</select></div>`+
+  (cur[2].map(u=>{
+    const extra=u.role==="teacher"?(u.classes||[]).join("، "):(u.children||[]).map(k=>cl[k]?.name).filter(Boolean).join("، ");
+    return `<div class="row" style="flex-wrap:wrap"><span>${esc(u.name)}<br><span class="note">${esc(u.username)}${extra?" | "+esc(extra):""}</span>${u.disabled?' <strong class="bad">موقوف</strong>':""}</span><span>${u.disabled?`<button class="togU" data-id="${u.id}">إعادة تفعيل</button> `:""}<button class="delU bad" data-id="${u.id}">حذف</button></span></div>`;
+  }).join("")||`<p class="note">لا توجد حسابات في هذا القسم.</p>`);
+}
+
 /* ---------- حسابات شعبة كاملة ---------- */
 let bulkCls="", made=[];
 const rand=(n,chars)=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>chars[x%chars.length]).join("");
@@ -512,6 +623,7 @@ function addReport(students){
 let tab="";
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONS={
+"الملفات":"M3 6h6l2 2h10v11H3zM12 17v-6M9 14l3-3 3 3",
 "حسابات الشعبة":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M18 8v6M15 11h6",
 "تقرير الشعبة":"M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z",
 "كلمة المرور":"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
@@ -619,6 +731,7 @@ async function parent(){
   on("#month",async el=>{month=el.value||month;await parent()},"change");
   await addSchedule(kids.map(k=>k.cls),false,parent);
   await addExams(kids.map(k=>k.cls),false,parent);
+  await addFiles(kids.map(k=>k.cls),false,parent);
   await addMessages(kids.find(k=>k.id===child));
   await showRank(child);
 }
@@ -660,6 +773,7 @@ async function teacher(){
   on(".del",async el=>{if(confirm("حذف هذه العلامة؟")){await deleteDoc(doc(db,"records",el.dataset.id));await teacher();say("تم الحذف.")}});
   await addSchedule(classes,false,teacher);
   await addExams(classes,true,teacher);
+  await addFiles(classes,true,teacher);
 }
 
 /* ---------- الإدارة ---------- */
@@ -682,12 +796,14 @@ async function admin(){
   <h2>التقرير الشهري</h2><div class="form"><select id="child" aria-label="الطالب">${opts([["","اختر طالباً"],...students.map(s=>[s.id,s.name])],child)}</select></div>
   ${child?monthPick()+report(records):""}
   <h2>الطلاب (${students.length})</h2>`+students.map(s=>`<div class="row"><span>${esc(s.name)} <span class="note">${esc(s.cls)}</span></span><button class="delS" data-id="${s.id}">حذف</button></div>`).join("")+
-  `<h2>الحسابات</h2>`+users.filter(u=>u.role!=="admin").map(u=>`<div class="row" style="flex-wrap:wrap"><span>${esc(u.name)} <span class="note">${roles[u.role]}، ${esc(u.username)}</span>${u.disabled?' <strong class="bad">موقوف</strong>':""}</span><span><button class="togU" data-id="${u.id}">${u.disabled?"إعادة تفعيل":"إيقاف"}</button> <button class="delU bad" data-id="${u.id}">حذف نهائي</button></span></div>`).join("");
+  `<h2>الحسابات</h2>`+accountsHtml(students,users);
   bindOut();
   on("#child",async el=>{child=el.value;await admin()},"change");
+  on("#accGrp",async el=>{accGrp=el.value;await admin()},"change");
   on("#month",async el=>{month=el.value||month;await admin()},"change");
   await addSchedule(students.map(x=>x.cls),true,admin);
   await addExams(students.map(x=>x.cls),true,admin);
+  await addFiles(students.map(x=>x.cls),true,admin);
   await addGroups(students);
   await addAttendance(students);
   addNotify(students,users);
