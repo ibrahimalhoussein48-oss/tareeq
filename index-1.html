@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo-192.png">
+<meta name="theme-color" content="#0b2a5b">
+<title>معهد طريق النجاح</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#17233d;--muted:#56627a;--line:#cdd7ea;--main:#2947a9;--on:#fff;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101728;--card:#19233a;--ink:#eef2fb;--muted:#a9b5ce;--line:#33415f;--main:#9db4ff;--on:#101728;--bad:#ff9c94}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Naskh Arabic",Tahoma,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1{margin:0;font-size:1.6rem}h2{font-size:1.15rem;margin:22px 0 8px}h3{font-size:1rem;margin:16px 0 6px}
+button,input,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--card);color:var(--ink);max-width:100%}
+button{cursor:pointer}button.go{background:var(--main);color:var(--on);border-color:var(--main)}
+.form{display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);padding:10px}
+.row input[type=number]{width:100px}
+.note{color:var(--muted);font-size:.85rem}.bad{color:var(--bad)}
+#msg{position:sticky;bottom:0;background:var(--bg);padding:8px 0;min-height:2em}
+:focus-visible{outline:3px solid var(--main)}
+body{font-size:18px}
+button,input,select{min-height:52px}
+input[type=checkbox]{min-height:0;width:28px;height:28px}
+.form>button,p>button.go{width:100%;font-weight:bold}
+.row{padding:14px;margin-bottom:6px;border-radius:8px}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#tabs button.on{background:var(--main);color:var(--on);border-color:var(--main)}
+[hidden]{display:none!important}
+.alert{border:2px solid var(--bad);color:var(--bad);border-radius:8px;padding:12px;font-weight:bold;white-space:pre-line}
+
+:root{--navy:#0b2a5b;--gold:#c9992e}
+body{background:var(--bg)}
+main{padding-top:0}
+h1{background:#0b2a5b;color:#fff;text-align:center;margin:0 -16px 12px;padding:16px;font-size:1.35rem;border-radius:0 0 18px 18px}
+h2{color:var(--main)}
+input,select,textarea{border-radius:12px!important}
+button{border-radius:12px}
+button.go{background:#0b2a5b;color:#fff;border-color:#0b2a5b}
+@media(prefers-color-scheme:dark){button.go{border-color:#9db4ff}}
+.row{border-radius:14px;border:1px solid var(--line)}
+.logo{width:170px;max-width:60%;display:block;margin:0 auto}
+.brand{text-align:center}.brand b{display:block;font-size:1.9rem;color:var(--main)}.brand span{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 6px 20px #0b2a5b22}
+.card h2{text-align:center;margin-top:0}
+.motto{text-align:center;color:var(--gold);font-weight:bold;font-style:italic}
+#tabs{display:block;margin:0}
+.hello{margin:4px 0}.hello b{display:block;font-size:1.35rem;color:var(--main)}
+.banner{display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#0b2a5b,#174a94);color:#f3c75a;border-radius:16px;padding:14px;font-weight:bold;margin:10px 0}
+.banner svg{width:56px;height:56px;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#tabs .tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;padding:8px 4px;font-size:.92rem;line-height:1.4;font-weight:bold;color:var(--main);border-radius:16px;box-shadow:0 4px 12px #0b2a5b1c}
+.tiles svg{width:38px;height:38px}
+#tabs .tiles button.warn{border:2px solid var(--bad);color:var(--bad)}
+.bar{display:flex;align-items:center;gap:10px}.bar b{font-size:1.2rem;color:var(--main)}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(#dbe9fb,#fff 55%,#12396f);color:#0b2a5b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#splash b{font-size:2.3rem}#splash i{color:#8a6412;font-weight:bold}
+#splash u{width:40px;height:40px;border-radius:50%;border:4px solid #0b2a5b44;border-top-color:#0b2a5b;animation:spin 1s linear infinite;margin-top:40px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body{font-size:19px}
+main{padding-left:12px;padding-right:12px}
+h1{margin:0 -12px 12px;padding:22px;font-size:1.6rem}
+.hello b{font-size:1.6rem}
+.banner{padding:22px 16px;font-size:1.15rem}.banner svg{width:70px;height:70px}
+.tiles{gap:12px}
+#tabs .tiles button{min-height:148px;font-size:1.05rem}
+.tiles svg{width:74px;height:74px;padding:15px;border-radius:20px;background:#2947a91f;color:#2f6fd6}
+.tiles button:nth-child(6n+2) svg{background:#1f8a5b22;color:#1f8a5b}
+.tiles button:nth-child(6n+3) svg{background:#c9992e2b;color:#b07f12}
+.tiles button:nth-child(6n+4) svg{background:#7a4fc422;color:#8a5fd6}
+.tiles button:nth-child(6n+5) svg{background:#c0494922;color:#d05353}
+.tiles button:nth-child(6n) svg{background:#0f8ea022;color:#0f8ea0}
+h1{position:relative;padding-left:74px!important;padding-right:74px!important}
+#bell{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:60px;height:60px;min-height:60px;padding:11px;border-radius:50%;background:#fff;color:#0b2a5b;border:3px solid #f3c75a}
+#bell svg{width:100%;height:100%;display:block}
+#bell.off::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f}
+#count{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:#d32f2f;color:#fff;font:bold .8rem/26px sans-serif;padding:0 5px}
+#inbox{position:fixed;inset:0;z-index:5000;overflow:auto;background:var(--bg);padding:14px}
+#inbox .box{max-width:560px;margin:auto}
+@media print{@page{size:A4;margin:0}body *{visibility:hidden}#repImg{visibility:visible;position:fixed;top:0;left:0;width:100%!important;border:0!important}}
+</style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+  await OneSignal.init({
+    appId:"ee51c5bf-6361-4ec2-950e-c8d3b99ff6ae",
+    serviceWorkerPath:"tareeq/OneSignalSDKWorker.js",
+    serviceWorkerParam:{scope:"/tareeq/"},
+    notifyButton:{enable:false}
+  });
+  OneSignal.Slidedown.promptPush();
+});
+</script>
+</head>
+<body>
+<div id="splash"><svg class="logo" viewBox="0 0 200 170" aria-hidden="true">
+<g fill="#c9992e"><g id="lf"><ellipse cx="30" cy="70" rx="6" ry="14" transform="rotate(-25 30 70)"/><ellipse cx="24" cy="96" rx="6" ry="14" transform="rotate(-45 24 96)"/><ellipse cx="32" cy="122" rx="6" ry="14" transform="rotate(-62 32 122)"/><ellipse cx="52" cy="142" rx="6" ry="14" transform="rotate(-80 52 142)"/></g><use href="#lf" transform="matrix(-1 0 0 1 200 0)"/></g>
+<path fill="#1f6fd0" stroke="#0b2a5b" stroke-width="7" stroke-linejoin="round" d="M44 82Q75 74 100 98Q125 74 156 82V136Q125 128 100 148Q75 128 44 136Z"/>
+<path fill="none" stroke="#0b2a5b" stroke-width="18" d="M100 146C70 120 138 100 100 56"/>
+<path fill="none" stroke="#e8b84a" stroke-width="3" stroke-dasharray="7 6" d="M100 146C70 120 138 100 100 56"/>
+<path fill="#0b2a5b" d="M100 8L158 30L100 52L42 30Z"/><path fill="#0b2a5b" d="M70 46Q100 62 130 46V62Q100 76 70 62Z"/>
+<path fill="none" stroke="#c9992e" stroke-width="4" d="M148 34V60"/><circle cx="148" cy="62" r="5" fill="#c9992e"/></svg><b>معهد طريق النجاح</b><span>من الصف التاسع حتى البكالوريا</span><i>طريقك نحو التفوق يبدأ من هنا</i><u></u></div>
+<script>setTimeout(()=>document.getElementById("splash")?.remove(),6000)</script>
+<main>
+<h1>معهد طريق النجاح<button id="bell" aria-label="تفعيل الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4"/></svg><span id="count" hidden></span></button></h1>
+<div id="inbox" hidden></div>
+<nav id="tabs"></nav>
+<div id="view">جارٍ التحميل…</div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+// يكبّر الواجهة على الهاتف عندما يعرضها المتصفح بوضع سطح المكتب
+function fit(){const m=document.querySelector("main");m.style.zoom=matchMedia("(pointer:coarse)").matches&&innerWidth>=700&&innerHeight>innerWidth?innerWidth/480:""}
+addEventListener("resize",fit);fit();
+</script>
+<script type="module">
+const config={
+  apiKey:"AIzaSyCBpOaB9suNpkJ9Qc6XZLCf1vhvPMEK2To",
+  authDomain:"tari-aef4f.firebaseapp.com",
+  projectId:"tari-aef4f",
+  appId:"1:176898777659:web:98f45aa70ec9a3f35e721e"
+};
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,getDocs,setDoc,addDoc,deleteDoc,collection,query,where} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const view=$("#view");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const say=(t,bad)=>{$("#msg").textContent=t;$("#msg").className=bad?"bad":""};
+const email=u=>u.trim().toLowerCase()+"@tareeq.app";
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmt=d=>new Date(d+"T12:00").toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"});
+const list=async(name,...filters)=>(await getDocs(query(collection(db,name),...filters))).docs.map(d=>({id:d.id,...d.data()}));
+const byName=(a,b)=>a.name.localeCompare(b.name,"ar");
+const opts=(items,sel)=>items.map(([v,t])=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(t)}</option>`).join("");
+
+let user, me, day=iso(new Date()), month=day.slice(0,7), cls="", child="";
+
+// يعرض الأخطاء للمستخدم بدل تجاهلها
+const run=fn=>async(...a)=>{try{await fn(...a)}catch(e){console.error(e);say("لم تنجح العملية. تأكد من الإنترنت ومن صلاحياتك. ("+(e.code||e.message)+")",true)}};
+const on=(sel,fn,ev="click")=>$$(sel).forEach(el=>el.addEventListener(ev,run(async()=>{
+  if(el.tagName==="BUTTON")el.disabled=true;
+  try{await fn(el)}finally{el.disabled=false}
+})));
+const header=()=>`<div class="row"><span>${esc(me.name)}</span><button id="out">تسجيل الخروج</button></div>`;
+const bindOut=()=>on("#out",()=>signOut(auth));
+
+onAuthStateChanged(auth,run(async u=>{
+  user=u; say(""); tab=""; made=[]; me=null; notices=[]; $("#inbox").hidden=true;
+  setTimeout(()=>$("#splash")?.remove(),900);
+  window.OneSignalDeferred?.push(os=>u?os.login(u.uid):os.logout());
+  if(!u)return login();
+  const snap=await getDoc(doc(db,"users",u.uid));
+  if(!snap.exists()){await signOut(auth);return say("هذا الحساب غير مفعّل. راجع الإدارة.",true)}
+  me=snap.data();
+  if(me.disabled){me=null;window.OneSignalDeferred?.push(os=>os.logout());await signOut(auth);return say("هذا الحساب موقوف. راجع الإدارة.",true)}
+  cls=""; child=""; $("h1").hidden=false;
+  await ({admin,teacher,parent}[me.role])();
+  loadNotices().catch(console.error);
+}));
+
+function login(){
+  view.innerHTML=`<div class="brand"><svg class="logo" viewBox="0 0 200 170" aria-hidden="true">
+<g fill="#c9992e"><g id="lf2"><ellipse cx="30" cy="70" rx="6" ry="14" transform="rotate(-25 30 70)"/><ellipse cx="24" cy="96" rx="6" ry="14" transform="rotate(-45 24 96)"/><ellipse cx="32" cy="122" rx="6" ry="14" transform="rotate(-62 32 122)"/><ellipse cx="52" cy="142" rx="6" ry="14" transform="rotate(-80 52 142)"/></g><use href="#lf2" transform="matrix(-1 0 0 1 200 0)"/></g>
+<path fill="#1f6fd0" stroke="#0b2a5b" stroke-width="7" stroke-linejoin="round" d="M44 82Q75 74 100 98Q125 74 156 82V136Q125 128 100 148Q75 128 44 136Z"/>
+<path fill="none" stroke="#0b2a5b" stroke-width="18" d="M100 146C70 120 138 100 100 56"/>
+<path fill="none" stroke="#e8b84a" stroke-width="3" stroke-dasharray="7 6" d="M100 146C70 120 138 100 100 56"/>
+<path fill="#0b2a5b" d="M100 8L158 30L100 52L42 30Z"/><path fill="#0b2a5b" d="M70 46Q100 62 130 46V62Q100 76 70 62Z"/>
+<path fill="none" stroke="#c9992e" stroke-width="4" d="M148 34V60"/><circle cx="148" cy="62" r="5" fill="#c9992e"/></svg><b>معهد طريق النجاح</b><span>من الصف التاسع حتى البكالوريا</span></div><div class="card"><h2>تسجيل الدخول</h2><div class="form">
+  <input id="u" placeholder="اسم المستخدم" aria-label="اسم المستخدم" autocapitalize="none" autocomplete="username">
+  <input id="p" type="password" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="current-password">
+  <button class="go" id="in">دخول</button></div></div><p class="motto">معاً نحو مستقبل أفضل</p>`;
+  $("#tabs").innerHTML="";$("h1").hidden=true;
+  on("#in",async()=>{
+    say("جارٍ الدخول…");
+    try{await signInWithEmailAndPassword(auth,email($("#u").value),$("#p").value)}
+    catch{say("اسم المستخدم أو كلمة المرور غير صحيحة، أو لا يوجد اتصال.",true)}
+  });
+}
+
+/* ---------- التقرير الشهري ---------- */
+function report(records){
+  const m=records.filter(r=>r.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+  const subs={};
+  m.filter(r=>r.type==="mark").forEach(r=>{const s=subs[r.subj]??={val:0,max:0};s.val+=r.val;s.max+=r.max});
+  const n=x=>+x.toFixed(2);
+  return `<div class="row"><span>أيام الغياب</span><span>${m.filter(r=>r.type==="abs").length}</span></div>
+  <h3>محصلة المواد</h3>`+(Object.entries(subs).map(([k,s])=>`<div class="row"><span>${esc(k)}</span><span>${n(s.val)} من ${n(s.max)} (${(s.val/s.max*100).toFixed(1)}%)</span></div>`).join("")||`<p class="note">لا توجد علامات في هذا الشهر.</p>`)+
+  `<h3>التفاصيل</h3>`+(m.map(r=>`<div class="row"><span class="${r.type==="abs"?"bad":""}">${r.type==="abs"?"غياب":`${esc(r.subj)}، ${esc(r.test)}: ${r.val} من ${r.max}`}</span><span class="note">${fmt(r.date)}</span></div>`).join("")||`<p class="note">لا يوجد سجل.</p>`);
+}
+const monthPick=()=>`<div class="form"><label>الشهر <input type="month" id="month" value="${month}"></label></div>`;
+
+/* ---------- برنامج الدوام ---------- */
+const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+let schCls="";
+async function addSchedule(classes,editable,again){
+  classes=[...new Set(classes.filter(Boolean))];
+  if(!classes.length)return;
+  if(!classes.includes(schCls))schCls=classes[0];
+  const ref=doc(db,"schedules",encodeURIComponent(schCls));
+  let data={};
+  try{const s=await getDoc(ref);if(s.exists())data=s.data()}
+  catch(e){console.error(e);return say("تعذر تحميل برنامج الدوام. تأكد من نشر قواعد الحماية الجديدة.",true)}
+  const d=data.days||{};
+  const rows=DAYS.map((n,i)=>editable
+    ?`<label>${n}<textarea class="sd" data-i="${i}" rows="2" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px">${esc(d[n])}</textarea></label>`
+    :`<div class="row"><strong>${n}</strong><span style="white-space:pre-line">${esc(d[n]||"لا يوجد")}</span></div>`).join("");
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="${data.alert?"الدوام ❗":"الدوام"}"><h2>برنامج الدوام الأسبوعي</h2>
+  <div class="form"><select id="schCls" aria-label="شعبة البرنامج">${opts(classes.map(c=>[c,c]),schCls)}</select></div>
+  ${data.alert&&!editable?`<p class="alert">تنبيه عاجل: ${esc(data.alert)}</p>`:""}
+  ${data.updated?`<p class="bad">آخر تعديل: ${fmt(data.updated)}</p>`:""}
+  ${editable?`<div class="form"><label>تنبيه عاجل (اتركه فارغاً لإزالته)<input id="alertTxt" style="width:100%" value="${esc(data.alert)}"></label></div>`:""}
+  <div class="form">${rows}${editable?'<button class="go" id="saveSch">حفظ البرنامج</button>':""}</div></section>`);
+  on("#schCls",async el=>{schCls=el.value;await again()},"change");
+  on("#saveSch",async()=>{
+    const days={};$$(".sd").forEach(t=>days[DAYS[t.dataset.i]]=t.value.trim());
+    await setDoc(ref,{days,alert:$("#alertTxt").value.trim(),updated:iso(new Date())});await again();say("تم حفظ البرنامج.");
+  });
+}
+
+/* ---------- برنامج المذاكرات ---------- */
+let exCls="";
+async function addExams(classes,editable,again){
+  classes=[...new Set(classes.filter(Boolean))];
+  if(!classes.length)return;
+  if(!classes.includes(exCls))exCls=classes[0];
+  let items=[];
+  try{items=await list("exams",where("cls","==",exCls))}
+  catch(e){console.error(e);return say("تعذر تحميل المذاكرات. تأكد من نشر قواعد الحماية الجديدة.",true)}
+  const today=iso(new Date());
+  items=items.filter(x=>x.date>=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="المذاكرات"><h2>برنامج المذاكرات</h2>
+  <div class="form"><select id="exCls" aria-label="شعبة المذاكرات">${opts(classes.map(c=>[c,c]),exCls)}</select></div>`+
+  (items.map(x=>`<div class="row"><span><strong>${esc(x.subj)}</strong><br>${fmt(x.date)} ${esc(x.time)}<br><span class="note">${esc(x.note)}</span></span>${editable?`<button class="delE" data-id="${esc(x.id)}">حذف</button>`:""}</div>`).join("")||`<p class="note">لا توجد مذاكرات قادمة.</p>`)+
+  (editable?`<h3>إضافة مذاكرة</h3><div class="form"><input id="exSubj" placeholder="المادة" aria-label="المادة">
+  <label>التاريخ <input type="date" id="exDate"></label><label>الساعة <input type="time" id="exTime"></label>
+  <input id="exNote" placeholder="ملاحظة (الدروس المطلوبة)" aria-label="ملاحظة"><button class="go" id="addE">إضافة المذاكرة</button></div>`:"")+`</section>`);
+  on("#exCls",async el=>{exCls=el.value;await again()},"change");
+  on("#addE",async()=>{
+    const subj=$("#exSubj").value.trim(),date=$("#exDate").value;
+    if(!subj||!date)return say("اكتب المادة والتاريخ.",true);
+    await addDoc(collection(db,"exams"),{cls:exCls,subj,date,time:$("#exTime").value,note:$("#exNote").value.trim()});
+    await again();say("تمت إضافة المذاكرة.");
+  });
+  on(".delE",async el=>{if(confirm("حذف هذه المذاكرة؟")){await deleteDoc(doc(db,"exams",el.dataset.id));await again();say("تم الحذف.")}});
+}
+
+/* ---------- الترتيب الشهري ---------- */
+async function showRank(sid){
+  const anchor=$("#month")?.closest(".form"); if(!sid||!anchor)return;
+  try{
+    const s=await getDoc(doc(db,"ranks",sid+"_"+month));
+    const x=s.exists()?s.data():null;
+    anchor.insertAdjacentHTML("afterend",x?`<div class="row"><strong>الترتيب في الشعبة</strong><strong>${x.rank} من ${x.total} (${x.percent}%)</strong></div>`:`<p class="note">لم يُنشر ترتيب هذا الشهر بعد.</p>`);
+  }catch(e){console.error(e);say("تعذر تحميل الترتيب. تأكد من نشر قواعد الحماية الجديدة.",true)}
+}
+/* ---------- الشعب والرسائل ---------- */
+let grpCls="";
+const msgRows=(items,canDelete)=>items.sort((a,b)=>b.at.localeCompare(a.at)).map(m=>`<div class="row"><span style="white-space:pre-line">${esc(m.text)}<br><span class="note">${fmt(m.at.slice(0,10))}${canDelete?"، إلى: "+esc(m.toName):""}</span></span>${canDelete?`<button class="delM" data-id="${esc(m.id)}">حذف</button>`:""}</div>`).join("")||`<p class="note">لا توجد رسائل.</p>`;
+async function addGroups(students){
+  const classes=[...new Set(students.map(x=>x.cls))];
+  if(!classes.length)return;
+  if(!classes.includes(grpCls))grpCls=classes[0];
+  const group=students.filter(x=>x.cls===grpCls);
+  let msgs=[],ranks=[];
+  try{[msgs,ranks]=await Promise.all([list("messages",where("cls","==",grpCls)),list("ranks",where("month","==",month))])}
+  catch(e){console.error(e);return say("تعذر تحميل الشعبة. تأكد من نشر قواعد الحماية الجديدة.",true)}
+  const rankOf=id=>ranks.find(x=>x.sid===id);
+  const sorted=[...group].sort((a,b)=>(rankOf(a.id)?.rank??9999)-(rankOf(b.id)?.rank??9999));
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="الشعب"><h2>الشعب</h2>
+  <div class="form"><select id="grp" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),grpCls)}</select>
+  <label>شهر الترتيب <input type="month" id="rankMonth" value="${month}"></label>
+  <button class="go" id="calc">حساب الترتيب ونشره للأهالي</button></div>
+  <h3>طلاب الشعبة (${group.length})</h3>`+sorted.map(x=>{const k=rankOf(x.id);return `<div class="row"><span>${esc(x.name)}</span><span class="note">${k?`الترتيب ${k.rank}، ${k.percent}%`:"بلا ترتيب"}</span></div>`}).join("")+
+  `<h3>إرسال رسالة</h3><div class="form">
+  <select id="msgTo" aria-label="المرسل إليه">${opts([["","كل طلاب الشعبة"],...group.map(x=>[x.id,x.name])],"")}</select>
+  <textarea id="msgText" rows="3" aria-label="نص الرسالة" placeholder="اكتب الرسالة" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
+  <button class="go" id="send">إرسال</button></div>
+  <h3>الرسائل المرسلة</h3>${msgRows(msgs,true)}</section>`);
+  on("#grp",async el=>{grpCls=el.value;await admin()},"change");
+  on("#rankMonth",async el=>{month=el.value||month;await admin()},"change");
+  on("#calc",async()=>{
+    const recs=await list("records",where("date",">=",month+"-01"),where("date","<=",month+"-31"));
+    const scored=group.map(x=>{const m=recs.filter(k=>k.sid===x.id&&k.type==="mark");const max=m.reduce((t,k)=>t+k.max,0);
+      return {sid:x.id,percent:max?+(m.reduce((t,k)=>t+k.val,0)/max*100).toFixed(1):null}}).filter(x=>x.percent!==null);
+    await Promise.all(group.map(x=>{
+      const ref=doc(db,"ranks",x.id+"_"+month), me=scored.find(k=>k.sid===x.id);
+      if(!me)return deleteDoc(ref);
+      return setDoc(ref,{sid:x.id,month,percent:me.percent,rank:scored.filter(k=>k.percent>me.percent).length+1,total:scored.length});
+    }));
+    await admin(); say(scored.length?"تم نشر الترتيب.":"لا توجد علامات لهذه الشعبة في هذا الشهر.",!scored.length);
+  });
+  on("#send",async()=>{
+    const text=$("#msgText").value.trim(), sid=$("#msgTo").value;
+    if(!text)return say("اكتب نص الرسالة.",true);
+    await addDoc(collection(db,"messages"),{cls:grpCls,sid,text,toName:sid?group.find(x=>x.id===sid).name:"كل الشعبة",at:new Date().toISOString()});
+    let note="تم إرسال الرسالة مع الإشعار.";
+    try{
+      const targets=new Set(sid?[sid]:group.map(x=>x.id));
+      const ids=(await list("users",where("role","==","parent"))).filter(u=>!u.disabled&&(u.children||[]).some(k=>targets.has(k))).map(u=>u.id);
+      if(!ids.length)note="حُفظت الرسالة، لكن لا يوجد حساب ولي أمر مرتبط.";
+      else{
+        await saveNotice("رسالة من الإدارة",text,ids);
+        const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:"معهد طريق النجاح",text:"لديك رسالة جديدة من الإدارة. افتح التطبيق لقراءتها.",ids})});
+        const out=await res.json();
+        if(!out.ok)note="حُفظت الرسالة، لكن لم يُرسل الإشعار: "+out.message;
+      }
+    }catch(e){console.error(e);note="حُفظت الرسالة، لكن لم يُرسل الإشعار."}
+    await admin(); say(note,!note.startsWith("تم"));
+  });
+  on(".delM",async el=>{if(confirm("حذف هذه الرسالة؟")){await deleteDoc(doc(db,"messages",el.dataset.id));await admin();say("تم الحذف.")}});
+}
+async function addMessages(kid){
+  if(!kid)return;
+  try{
+    const [own,all]=await Promise.all([list("messages",where("sid","==",kid.id)),list("messages",where("sid","==",""),where("cls","==",kid.cls))]);
+    view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="الرسائل"><h2>رسائل الإدارة</h2>${msgRows([...own,...all],false)}</section>`);
+  }catch(e){console.error(e);say("تعذر تحميل الرسائل. تأكد من نشر قواعد الحماية الجديدة.",true)}
+}
+
+/* ---------- الغياب من حساب المدير ---------- */
+let attCls="";
+async function addAttendance(students){
+  const classes=[...new Set(students.map(x=>x.cls))];
+  if(!classes.length)return;
+  if(!classes.includes(attCls))attCls=classes[0];
+  const group=students.filter(x=>x.cls===attCls);
+  const recs=await list("records",where("cls","==",attCls),where("date","==",day));
+  const absent=new Set(recs.filter(x=>x.type==="abs").map(x=>x.sid));
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="الغياب"><h2>غياب ${fmt(day)}</h2>
+  <div class="form"><select id="attCls" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),attCls)}</select>
+  <label>التاريخ <input type="date" id="attDay" value="${day}"></label></div>
+  <p class="note">الجميع حاضرون. حدد الغائبين فقط ثم احفظ.</p>`+group.map(x=>`<label class="row"><span>${esc(x.name)}</span><span><input type="checkbox" class="aabs" value="${x.id}" ${absent.has(x.id)?"checked":""}> غائب</span></label>`).join("")+
+  `<p><button class="go" id="saveAtt">حفظ الغياب</button></p></section>`);
+  on("#attCls",async el=>{attCls=el.value;await admin()},"change");
+  on("#attDay",async el=>{day=el.value||day;await admin()},"change");
+  on("#saveAtt",async()=>{
+    await Promise.all($$(".aabs").map(box=>{
+      const ref=doc(db,"records",`${box.value}_${day}_abs`);
+      if(box.checked)return setDoc(ref,{type:"abs",sid:box.value,cls:attCls,date:day,by:user.uid});
+      if(absent.has(box.value))return deleteDoc(ref);
+    }));
+    await admin(); say("تم حفظ الغياب.");
+  });
+}
+
+/* ---------- إرسال الإشعارات ---------- */
+const SEND_URL="https://script.google.com/macros/s/AKfycbxAXajwQqEL0I7fxKXdhWnLkpjpq5DQtrfcYlGb4VvutP6AYVJXQ7CgOw6pQx9vDcp2_Q/exec";
+function addNotify(students,users){
+  const classes=[...new Set(students.map(x=>x.cls))];
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="إرسال إشعار"><h2>إرسال إشعار</h2>
+  <p class="note">يصل إلى من وافق على الإشعارات وفتح التطبيق بحسابه.</p>
+  <label class="row"><strong>كل الشعب (الجميع)</strong><input type="checkbox" id="nAll" checked></label>`+
+  classes.map(c=>`<label class="row"><span>${esc(c)}</span><input type="checkbox" class="nCls" value="${esc(c)}"></label>`).join("")+`
+  <div class="form"><input id="nTitle" maxlength="100" aria-label="العنوان" value="معهد طريق النجاح">
+  <textarea id="nMsg" rows="3" maxlength="500" aria-label="نص الإشعار" placeholder="اكتب نص الإشعار" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
+  <button class="go" id="nSend">إرسال الإشعار</button></div></section>`);
+  on("#nSend",async()=>{
+    const title=$("#nTitle").value.trim(), msg=$("#nMsg").value.trim();
+    if(!title||!msg)return say("اكتب العنوان والنص.",true);
+    let ids=null, to="الجميع";
+    if(!$("#nAll").checked){
+      const sel=$$(".nCls:checked").map(x=>x.value);
+      if(!sel.length)return say("اختر شعبة واحدة على الأقل.",true);
+      const kids=new Set(students.filter(x=>sel.includes(x.cls)).map(x=>x.id));
+      ids=users.filter(u=>!u.disabled).filter(u=>u.role==="parent"?(u.children||[]).some(k=>kids.has(k)):u.role==="teacher"&&(u.classes||[]).some(c=>sel.includes(c))).map(u=>u.id);
+      if(!ids.length)return say("لا توجد حسابات مرتبطة بهذه الشعب.",true);
+      to=sel.join("، ");
+    }
+    if(!confirm("إرسال هذا الإشعار إلى: "+to+"؟"))return;
+    say("جارٍ الإرسال…");
+    await saveNotice(title,msg,ids);
+    const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),heading:title,text:msg,ids})});
+    const out=await res.json();
+    if(out.ok){$("#nMsg").value="";say("تم الإرسال.")}else say("حُفظ في قائمة الإشعارات داخل التطبيق، لكن لم يصل إلى الهواتف: "+out.message,true);
+  });
+  on(".nCls",async()=>{$("#nAll").checked=!$$(".nCls:checked").length},"change");
+  on("#nAll",async el=>{if(el.checked)$$(".nCls").forEach(x=>x.checked=false)},"change");
+}
+
+/* ---------- كلمة مرور المدير ---------- */
+function addPassword(){
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="كلمة المرور"><h2>تغيير كلمة المرور</h2><div class="form">
+  <input type="password" id="pwOld" autocomplete="current-password" placeholder="كلمة المرور الحالية" aria-label="كلمة المرور الحالية">
+  <input type="password" id="pwNew" autocomplete="new-password" placeholder="الجديدة (10 أحرف على الأقل)" aria-label="كلمة المرور الجديدة">
+  <input type="password" id="pwAgain" autocomplete="new-password" placeholder="أعد كتابة الجديدة" aria-label="تأكيد كلمة المرور">
+  <button class="go" id="pwSave">حفظ كلمة المرور</button></div></section>`);
+  on("#pwSave",async()=>{
+    const old=$("#pwOld").value, pw=$("#pwNew").value;
+    if(!old)return say("اكتب كلمة المرور الحالية.",true);
+    if(pw.length<10)return say("كلمة المرور الجديدة يجب أن تكون 10 أحرف على الأقل.",true);
+    if(pw!==$("#pwAgain").value)return say("كلمتا المرور غير متطابقتين.",true);
+    try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,old))}
+    catch(e){console.error(e);return say("كلمة المرور الحالية غير صحيحة، أو لا يوجد اتصال.",true)}
+    await updatePassword(auth.currentUser,pw);
+    $$("#pwOld,#pwNew,#pwAgain").forEach(x=>x.value="");
+    say("تم تغيير كلمة المرور.");
+  });
+}
+
+/* ---------- حسابات شعبة كاملة ---------- */
+let bulkCls="", made=[];
+const rand=(n,chars)=>[...crypto.getRandomValues(new Uint32Array(n))].map(x=>chars[x%chars.length]).join("");
+function addBulk(students,users){
+  const classes=[...new Set(students.map(x=>x.cls))];
+  if(!classes.length)return;
+  if(!classes.includes(bulkCls))bulkCls=classes[0];
+  const linked=new Set(users.filter(u=>u.role==="parent").flatMap(u=>u.children||[]));
+  const todo=students.filter(x=>x.cls===bulkCls&&!linked.has(x.id));
+  const sheet=made.map(a=>`معهد طريق النجاح\nالطالب: ${a.name} (${a.cls})\nاسم المستخدم: ${a.username}\nكلمة المرور: ${a.pass}`).join("\n\n");
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="حسابات الشعبة"><h2>حسابات الشعبة</h2><div class="form">
+  <select id="bulkCls" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),bulkCls)}</select>
+  <p class="note">طلاب بلا حساب ولي أمر: ${todo.length}</p>
+  <input id="bulkPass" autocapitalize="none" autocomplete="off" aria-label="كلمة مرور موحدة" placeholder="كلمة موحدة (اتركها فارغة لعشوائية)">
+  <button class="go" id="bulkGo">إنشاء الحسابات</button></div>`+
+  (made.length?`<p class="alert">احفظ هذه القائمة الآن، فكلمات المرور لن تظهر مرة أخرى.</p><p><button class="go" id="bulkSave">تنزيل القائمة</button></p>`+
+  made.map((a,i)=>`<div class="row"><span><strong>${esc(a.name)}</strong><br>${a.username} / ${a.pass}</span><button class="share" data-i="${i}">إرسال</button></div>`).join(""):"")+`</section>`);
+  const textOf=a=>`معهد طريق النجاح\nحساب ولي أمر الطالب: ${a.name}\nاسم المستخدم: ${a.username}\nكلمة المرور: ${a.pass}\nhttps://ibrahimalhoussein48-oss.github.io/tareeq/`;
+  on("#bulkCls",async el=>{bulkCls=el.value;await admin()},"change");
+  on("#bulkGo",async()=>{
+    if(!todo.length)return say("كل طلاب هذه الشعبة لديهم حسابات.",true);
+    const fixed=$("#bulkPass").value.trim();
+    if(fixed&&fixed.length<8)return say("الكلمة الموحدة يجب أن تكون 8 أحرف على الأقل.",true);
+    if(!confirm("إنشاء "+todo.length+" حساباً؟ لا تغلق التطبيق حتى ينتهي."))return;
+    const temp=initializeApp(config,"bulk"+Date.now()), tAuth=getAuth(temp);
+    let failed="";
+    try{
+      for(const [i,x] of todo.entries()){
+        say(`جارٍ الإنشاء ${i+1} من ${todo.length}…`);
+        const username="p"+rand(6,"0123456789"), pass=fixed||rand(10,"abcdefghjkmnpqrstuvwxyz23456789");
+        const cred=await createUserWithEmailAndPassword(tAuth,email(username),pass);
+        await setDoc(doc(db,"users",cred.user.uid),{role:"parent",name:"ولي أمر "+x.name,username,classes:[],children:[x.id]});
+        made.push({name:x.name,cls:x.cls,username,pass});
+      }
+    }catch(e){console.error(e);failed=e.code==="auth/too-many-requests"?"أوقف Firebase الإنشاء مؤقتاً. انتظر ساعة ثم اضغط الزر لإكمال الباقي.":"توقف الإنشاء ("+(e.code||e.message)+"). اضغط الزر لاحقاً لإكمال الباقي."}
+    finally{await signOut(tAuth).catch(()=>{});await deleteApp(temp)}
+    await admin(); say(failed||"تم إنشاء الحسابات.",!!failed);
+  });
+  on("#bulkSave",()=>download(new Blob(["\ufeff"+sheet],{type:"text/plain;charset=utf-8"}),"accounts.txt"));
+  on(".share",async el=>{
+    const text=textOf(made[el.dataset.i]);
+    if(navigator.share)await navigator.share({text}).catch(()=>{});
+    else{await navigator.clipboard.writeText(text);say("تم النسخ.")}
+  });
+}
+function download(blob,name){
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+
+/* ---------- تقرير ترتيب الشعبة (صفحة واحدة) ---------- */
+let repCls="", sheetImg=null;
+function drawSheet(cls,rows){
+  const c=document.createElement("canvas");c.width=1240;c.height=1754;
+  const g=c.getContext("2d");g.direction="rtl";g.textBaseline="middle";
+  g.fillStyle="#fff";g.fillRect(0,0,1240,1754);
+  g.fillStyle="#0b2a5b";g.fillRect(0,0,1240,190);
+  g.fillStyle="#fff";g.textAlign="center";g.font="bold 52px Tahoma,sans-serif";g.fillText("معهد طريق النجاح",620,70);
+  g.font="34px Tahoma,sans-serif";g.fillText(`ترتيب طلاب الشعبة: ${cls}  |  ${new Date(month+"-01T12:00").toLocaleDateString("ar",{month:"long",year:"numeric"})}`,620,140);
+  const h=Math.min(64,(1754-260)/(rows.length+1)), size=Math.min(30,h*.55);
+  const cols=[[1170,"الترتيب"],[1010,"الطالب"],[470,"المجموع"],[260,"النسبة"],[120,"الغياب"]];
+  const line=(cells,i,head)=>{
+    const y=220+i*h;
+    g.fillStyle=head?"#f3c75a":i%2?"#eef3fb":"#fff";g.fillRect(40,y,1160,h);
+    g.fillStyle="#0b2a5b";g.font=`${head?"bold ":""}${size}px Tahoma,sans-serif`;g.textAlign="right";
+    cells.forEach((t,k)=>g.fillText(String(t),cols[k][0],y+h/2,k===1?500:150));
+  };
+  line(cols.map(x=>x[1]),0,true);
+  rows.forEach((x,i)=>line([x.rank,x.name,x.total,x.percent,x.abs],i+1));
+  return c;
+}
+function addReport(students){
+  const classes=[...new Set(students.map(x=>x.cls))];
+  if(!classes.length)return;
+  if(!classes.includes(repCls))repCls=classes[0];
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="تقرير الشعبة"><h2>تقرير الشعبة</h2><div class="form">
+  <select id="repCls" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),repCls)}</select>
+  <label>الشهر <input type="month" id="repMonth" value="${month}"></label>
+  <button class="go" id="repGo">إنشاء التقرير</button></div><div id="repOut"></div></section>`);
+  $("#repCls").onchange=e=>{repCls=e.target.value;$("#repOut").innerHTML=""};
+  $("#repMonth").onchange=e=>{month=e.target.value||month;$("#repOut").innerHTML=""};
+  on("#repGo",async()=>{
+    say("جارٍ إنشاء التقرير…");
+    const recs=await list("records",where("date",">=",month+"-01"),where("date","<=",month+"-31"));
+    const rows=students.filter(x=>x.cls===repCls).map(x=>{
+      const mine=recs.filter(k=>k.sid===x.id), m=mine.filter(k=>k.type==="mark");
+      const val=m.reduce((t,k)=>t+k.val,0), max=m.reduce((t,k)=>t+k.max,0);
+      return {name:x.name,score:max?+(val/max*100).toFixed(1):-1,total:max?`${+val.toFixed(2)}/${+max.toFixed(2)}`:"—",abs:mine.filter(k=>k.type==="abs").length};
+    }).sort((a,b)=>b.score-a.score||byName(a,b));
+    rows.forEach(x=>{x.rank=x.score<0?"—":rows.filter(y=>y.score>x.score).length+1;x.percent=x.score<0?"—":x.score+"%"});
+    const canvas=drawSheet(repCls,rows);
+    sheetImg=await new Promise(res=>canvas.toBlob(res,"image/png"));
+    $("#repOut").innerHTML=`<p><button class="go" id="repSave">حفظ الصورة</button></p><p><button class="go" id="repShare">مشاركة أو طباعة</button></p><img id="repImg" alt="تقرير ترتيب الشعبة" style="width:100%;border:1px solid var(--line)">`;
+    $("#repImg").src=canvas.toDataURL("image/png");
+    $("#repSave").onclick=()=>download(sheetImg,"report-"+month+".png");
+    $("#repShare").onclick=run(async()=>{
+      const file=new File([sheetImg],"report-"+month+".png",{type:"image/png"});
+      if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]}).catch(()=>{});
+      else window.print();
+    });
+    say("التقرير جاهز.");
+  });
+}
+
+/* ---------- الشاشة الرئيسية ---------- */
+let tab="";
+const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ICONS={
+"حسابات الشعبة":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M18 8v6M15 11h6",
+"تقرير الشعبة":"M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z",
+"كلمة المرور":"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2",
+"إضافة طالب":"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6",
+"إضافة حساب":"M15 7a4 4 0 1 0-3.9 5L3 20v1h4v-3h3v-3l2.5-2.500A4 4 0 0 0 15 7M16 6h.01",
+"التقرير الشهري":"M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7",
+"الطلاب":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M17 11a3 3 0 1 0-1-5.800M17 14c3 0 4 2 4 5",
+"الحسابات":"M4 5h16v14H4zM8.500 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4M5.500 16c0-4 6-4 6 0M14 10h4M14 14h4",
+"إرسال إشعار":"M6 9a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21h4",
+"الرسائل":"M3 5h18v14H3zM3 6l9 7 9-7",
+"الغياب":"M5 5h14v16H5zM9 3v4M15 3v4M9 14l2 2 4-5",
+"العلامات":"M4 20V11h3v9M10.500 20V7h3v13M17 20V3h3v17",
+"الشعب":"M8 4h8v4a4 4 0 0 1-8 0zM8 5H4c0 3 2 5 4 5M16 5h4c0 3-2 5-4 5M12 12v5M8 21h8M10 17h4v4",
+"المذاكرات":"M4 20h4L20 8l-4-4L4 16zM14 6l4 4",
+"الدوام":"M4 6h16v15H4zM4 11h16M8 3v5M16 3v5M8 15h.01M12 15h.01M16 15h.01"};
+const CUP=`<svg viewBox="0 0 24 24" fill="#f3c75a" aria-hidden="true"><path d="M7 3h10v2h4c0 4-2 6-4.500 6.500C15.600 13 14.500 14 13 14.500V18h3v3H8v-3h3v-3.500C9.500 14 8.400 13 7.500 11.500 5 11 3 9 3 5h4zM5 7c.2 1.2 1 2 2 2.400V7zm12 0v2.400c1-.4 1.800-1.200 2-2.400z"/></svg>`;
+function tabify(){
+  let group="";const names=[],extra=[],parts=[];
+  for(const el of [...view.children].slice(1)){
+    if(el.tagName==="SECTION"){extra.push(el.dataset.tab);parts.push([el,el.dataset.tab]);continue}
+    if(el.tagName==="H2"){const t=el.textContent;group=t.startsWith("غياب")?"الغياب":t.startsWith("الطلاب")?"الطلاب":t;names.push(group)}
+    parts.push([el,group]);
+  }
+  const all=[...names,...extra], menu=all.length>1, clean=n=>n.replace(" ❗","");
+  const cur=menu?all.find(n=>clean(n)===tab):all[0];
+  parts.forEach(([el,g])=>el.hidden=g?g!==cur:menu&&(!cur||extra.includes(cur)));
+  if(view.firstElementChild)view.firstElementChild.hidden=menu&&!!cur;
+  if(!menu){$("#tabs").innerHTML="";return}
+  if(cur){
+    $("#tabs").innerHTML=`<div class="bar"><button id="home">→ الرئيسية</button><b>${esc(clean(cur))}</b></div>`;
+    $("#home").onclick=()=>history.back();
+    return;
+  }
+  const who={admin:"الإدارة",teacher:"مدرّس",parent:"ولي أمر"}[me?.role]||"";
+  $("#tabs").innerHTML=`<p class="hello"><b>مرحباً، ${esc(me?.name)}</b><span class="note">${who}</span></p>
+  <div class="banner">${CUP}<span>أنت على الطريق الصحيح<br>استمر في الاجتهاد</span></div>
+  <div class="tiles">`+all.map(n=>`<button class="${n.includes("❗")?"warn":""}" data-t="${esc(clean(n))}">${icon(ICONS[clean(n)]||ICONS["التقرير الشهري"])}${esc(n)}</button>`).join("")+`</div>`;
+  $$("#tabs .tiles button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;history.pushState({tab},"");say("");tabify();scrollTo(0,0)});
+}
+// زر الرجوع في الهاتف يعيد إلى الرئيسية
+addEventListener("popstate",()=>{tab="";say("");tabify()});
+/* ---------- زر الجرس ---------- */
+const bell=$("#bell");
+window.OneSignalDeferred?.push(os=>{
+  const paint=()=>bell.classList.toggle("off",!os.User.PushSubscription.optedIn);
+  os.User.PushSubscription.addEventListener("change",paint);paint();
+});
+const enablePush=()=>{
+  if(!window.OneSignal?.Notifications)return say("خدمة الإشعارات لم تُحمّل بعد. تأكد من الإنترنت وحاول مجدداً.",true);
+  run(async()=>{
+    const os=window.OneSignal;
+    await os.Notifications.requestPermission();
+    if(!os.Notifications.permission)return say("الإشعارات محظورة. فعّلها من إعدادات الهاتف للتطبيق ولمتصفح Chrome.",true);
+    await os.User.PushSubscription.optIn();
+    bell.classList.remove("off");say("الإشعارات مفعّلة على هذا الهاتف.");
+  })();
+};
+
+/* ---------- صندوق الإشعارات ---------- */
+let notices=[];
+const seenKey=()=>"seen_"+user.uid;
+const lastSeen=()=>{try{return localStorage.getItem(seenKey())||""}catch{return ""}};
+function badge(){
+  const n=user&&me?.role!=="admin"?notices.filter(x=>x.at>lastSeen()).length:0;
+  $("#count").textContent=n>99?"99+":n; $("#count").hidden=!n;
+}
+async function loadNotices(){
+  if(!user||!me)return;
+  const got=me.role==="admin"?[await list("notices")]
+    :await Promise.all([user.uid,"all"].map(k=>list("notices",where("to","array-contains",k))));
+  notices=[...new Map(got.flat().map(x=>[x.id,x])).values()].sort((a,b)=>b.at.localeCompare(a.at));
+  badge();
+}
+const saveNotice=(title,text,ids)=>addDoc(collection(db,"notices"),{title,text,to:ids||["all"],at:new Date().toISOString()});
+function drawInbox(err){
+  const since=lastSeen();
+  $("#inbox").innerHTML=`<div class="box"><div class="bar"><button id="closeBox">→ رجوع</button><b>الإشعارات</b></div>
+  <p><button class="go" id="pushOn" style="width:100%">تفعيل إشعارات الهاتف</button></p>`+
+  (err?`<p class="bad">${err}</p>`:notices.map(x=>`<div class="row"><span style="white-space:pre-line"><strong>${me.role!=="admin"&&x.at>since?"● ":""}${esc(x.title)}</strong><br>${esc(x.text)}<br><span class="note">${new Date(x.at).toLocaleString("ar",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}</span></span>${me.role==="admin"?`<button class="delN" data-id="${esc(x.id)}">حذف</button>`:""}</div>`).join("")||`<p class="note">لا توجد إشعارات بعد.</p>`)+`</div>`;
+  $("#closeBox").onclick=()=>$("#inbox").hidden=true;
+  $("#pushOn").onclick=enablePush;
+  $$(".delN").forEach(b=>b.onclick=run(async()=>{if(!confirm("حذف هذا الإشعار من القائمة؟"))return;await deleteDoc(doc(db,"notices",b.dataset.id));await loadNotices();drawInbox()}));
+}
+bell.onclick=async()=>{
+  if(!user||!me)return;
+  $("#inbox").hidden=false;
+  let err="";
+  try{await loadNotices()}catch(e){console.error(e);err="تعذر تحميل الإشعارات. تأكد من الإنترنت ومن نشر قواعد الحماية الجديدة."}
+  drawInbox(err);
+  if(!err){try{localStorage.setItem(seenKey(),new Date().toISOString())}catch{}badge()}
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadNotices().catch(console.error)});
+
+new MutationObserver(tabify).observe(view,{childList:true});
+
+/* ---------- ولي الأمر ---------- */
+async function parent(){
+  const snaps=await Promise.all((me.children||[]).map(id=>getDoc(doc(db,"students",id))));
+  const kids=snaps.filter(s=>s.exists()).map(s=>({id:s.id,...s.data()}));
+  if(!kids.some(k=>k.id===child))child=kids[0]?.id||"";
+  const records=child?await list("records",where("sid","==",child)):[];
+  view.innerHTML=header()+(child?`<h2>التقرير الشهري</h2><div class="form"><select id="child" aria-label="الطالب">${opts(kids.map(k=>[k.id,k.name]),child)}</select></div>${monthPick()}${report(records)}`:`<p>لا يوجد طلاب مرتبطون بحسابك. راجع الإدارة.</p>`);
+  bindOut();
+  on("#child",async el=>{child=el.value;await parent()},"change");
+  on("#month",async el=>{month=el.value||month;await parent()},"change");
+  await addSchedule(kids.map(k=>k.cls),false,parent);
+  await addExams(kids.map(k=>k.cls),false,parent);
+  await addMessages(kids.find(k=>k.id===child));
+  await showRank(child);
+}
+
+/* ---------- المدرس ---------- */
+async function teacher(){
+  const classes=me.classes||[];
+  if(!classes.includes(cls))cls=classes[0]||"";
+  if(!cls){view.innerHTML=header()+"<p>لم تُحدد لك شعبة. راجع الإدارة.</p>";return bindOut()}
+  const [students,today]=await Promise.all([
+    list("students",where("cls","==",cls)),
+    list("records",where("cls","==",cls),where("date","==",day))]);
+  students.sort(byName);
+  const mine=today.filter(r=>r.type==="mark"&&r.by===user.uid);
+  const nameOf=id=>students.find(s=>s.id===id)?.name||"";
+  view.innerHTML=header()+`<div class="form">
+  <select id="cls" aria-label="الشعبة">${opts(classes.map(c=>[c,c]),cls)}</select>
+  <label>التاريخ <input type="date" id="day" value="${day}"></label></div>
+  <h2>العلامات</h2><div class="form">
+  <input id="subj" placeholder="اسم المادة" aria-label="اسم المادة">
+  <input id="test" placeholder="اسم الاختبار (مذاكرة، شفهي…)" aria-label="اسم الاختبار">
+  <input id="max" type="number" min="1" step="any" placeholder="العلامة العظمى" aria-label="العلامة العظمى"></div>`+
+  students.map(s=>`<div class="row"><span>${esc(s.name)}</span><input type="number" min="0" step="any" class="mark" data-id="${s.id}" placeholder="العلامة" aria-label="علامة ${esc(s.name)}"></div>`).join("")+
+  `<p><button class="go" id="saveMarks">حفظ العلامات</button></p>
+  <h3>علاماتك المسجلة بهذا التاريخ</h3>`+mine.map(r=>`<div class="row"><span>${esc(nameOf(r.sid))}، ${esc(r.subj)}، ${esc(r.test)}: ${r.val} من ${r.max}</span><button class="del" data-id="${esc(r.id)}">حذف</button></div>`).join("");
+  bindOut();
+  on("#cls",async el=>{cls=el.value;await teacher()},"change");
+  on("#day",async el=>{day=el.value||day;await teacher()},"change");
+  on("#saveMarks",async()=>{
+    const subj=$("#subj").value.trim(), test=$("#test").value.trim(), max=+$("#max").value;
+    const filled=$$(".mark").filter(x=>x.value!=="");
+    if(!subj||!test||!(max>0)||!filled.length)return say("أكمل المادة والاختبار والعلامة العظمى وعلامة واحدة على الأقل.",true);
+    if(filled.some(x=>+x.value<0||+x.value>max))return say("العلامة يجب أن تكون بين 0 و"+max+".",true);
+    // نفس الطالب والمادة والاختبار واليوم = تعديل وليس تكراراً
+    await Promise.all(filled.map(x=>setDoc(doc(db,"records",[x.dataset.id,day,user.uid,encodeURIComponent(subj),encodeURIComponent(test)].join("_")),
+      {type:"mark",sid:x.dataset.id,cls,date:day,by:user.uid,subj,test,max,val:+x.value})));
+    await teacher(); say("تم حفظ العلامات.");
+  });
+  on(".del",async el=>{if(confirm("حذف هذه العلامة؟")){await deleteDoc(doc(db,"records",el.dataset.id));await teacher();say("تم الحذف.")}});
+  await addSchedule(classes,false,teacher);
+  await addExams(classes,true,teacher);
+}
+
+/* ---------- الإدارة ---------- */
+async function admin(){
+  const [students,users]=await Promise.all([list("students"),list("users")]);
+  students.sort(byName); users.sort(byName);
+  const roles={admin:"إدارة",teacher:"مدرس",parent:"ولي أمر"};
+  const records=child?await list("records",where("sid","==",child)):[];
+  view.innerHTML=header()+`<h2>إضافة طالب</h2><div class="form">
+  <input id="sn" placeholder="اسم الطالب" aria-label="اسم الطالب"><input id="sc" placeholder="الشعبة" aria-label="الشعبة">
+  <button class="go" id="addS">إضافة الطالب</button></div>
+  <h2>إضافة حساب</h2><div class="form">
+  <select id="role" aria-label="نوع الحساب">${opts([["parent","ولي أمر"],["teacher","مدرس"]])}</select>
+  <input id="an" placeholder="الاسم الكامل" aria-label="الاسم الكامل">
+  <input id="au" placeholder="اسم المستخدم (أحرف إنكليزية أو أرقام)" aria-label="اسم المستخدم" autocapitalize="none">
+  <input id="ap" placeholder="كلمة المرور (6 على الأقل)" aria-label="كلمة المرور">
+  <input id="ac" placeholder="شعب المدرس، مفصولة بفاصلة" aria-label="شعب المدرس">
+  <label>أبناء ولي الأمر<select id="ak" multiple size="6" style="width:100%">${opts(students.map(s=>[s.id,s.name+" - "+s.cls]))}</select></label>
+  <button class="go" id="addU">إنشاء الحساب</button></div>
+  <h2>التقرير الشهري</h2><div class="form"><select id="child" aria-label="الطالب">${opts([["","اختر طالباً"],...students.map(s=>[s.id,s.name])],child)}</select></div>
+  ${child?monthPick()+report(records):""}
+  <h2>الطلاب (${students.length})</h2>`+students.map(s=>`<div class="row"><span>${esc(s.name)} <span class="note">${esc(s.cls)}</span></span><button class="delS" data-id="${s.id}">حذف</button></div>`).join("")+
+  `<h2>الحسابات</h2>`+users.filter(u=>u.role!=="admin").map(u=>`<div class="row" style="flex-wrap:wrap"><span>${esc(u.name)} <span class="note">${roles[u.role]}، ${esc(u.username)}</span>${u.disabled?' <strong class="bad">موقوف</strong>':""}</span><span><button class="togU" data-id="${u.id}">${u.disabled?"إعادة تفعيل":"إيقاف"}</button> <button class="delU bad" data-id="${u.id}">حذف نهائي</button></span></div>`).join("");
+  bindOut();
+  on("#child",async el=>{child=el.value;await admin()},"change");
+  on("#month",async el=>{month=el.value||month;await admin()},"change");
+  await addSchedule(students.map(x=>x.cls),true,admin);
+  await addExams(students.map(x=>x.cls),true,admin);
+  await addGroups(students);
+  await addAttendance(students);
+  addNotify(students,users);
+  addBulk(students,users);
+  addReport(students);
+  addPassword();
+  await showRank(child);
+  on("#addS",async()=>{
+    const name=$("#sn").value.trim(), c=$("#sc").value.trim();
+    if(!name||!c)return say("اكتب اسم الطالب والشعبة.",true);
+    await addDoc(collection(db,"students"),{name,cls:c}); await admin(); say("تمت إضافة الطالب.");
+  });
+  on("#addU",async()=>{
+    const role=$("#role").value, name=$("#an").value.trim(), username=$("#au").value.trim().toLowerCase(), pass=$("#ap").value;
+    const classes=$("#ac").value.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+    const children=[...$("#ak").selectedOptions].map(o=>o.value);
+    if(!name||!/^[a-z0-9._-]+$/.test(username)||pass.length<6)return say("تحقق من الاسم واسم المستخدم وكلمة المرور.",true);
+    if(role==="teacher"?!classes.length:!children.length)return say(role==="teacher"?"حدد شعبة المدرس.":"اختر أبناء ولي الأمر.",true);
+    // تطبيق ثانوي كي لا يخرج المدير من حسابه
+    const temp=initializeApp(config,"temp"+Date.now());
+    try{
+      const tAuth=getAuth(temp);
+      const cred=await createUserWithEmailAndPassword(tAuth,email(username),pass);
+      await setDoc(doc(db,"users",cred.user.uid),{role,name,username,classes:role==="teacher"?classes:[],children:role==="parent"?children:[]});
+      await signOut(tAuth);
+    }finally{await deleteApp(temp)}
+    await admin(); say("تم إنشاء الحساب.");
+  });
+  on(".delS",async el=>{
+    if(!confirm("حذف الطالب وكل سجلاته نهائياً؟"))return;
+    const rs=await list("records",where("sid","==",el.dataset.id));
+    await Promise.all(rs.map(r=>deleteDoc(doc(db,"records",r.id))));
+    await deleteDoc(doc(db,"students",el.dataset.id));
+    if(child===el.dataset.id)child="";
+    await admin(); say("تم الحذف.");
+  });
+  on(".togU",async el=>{
+    const u=users.find(x=>x.id===el.dataset.id), stop=!u.disabled;
+    if(!confirm((stop?"إيقاف":"إعادة تفعيل")+" حساب "+u.name+"؟"))return;
+    await setDoc(doc(db,"users",u.id),{disabled:stop},{merge:true});
+    await admin(); say(stop?"تم إيقاف الحساب.":"تمت إعادة تفعيل الحساب.");
+  });
+  on(".delU",async el=>{
+    const u=users.find(x=>x.id===el.dataset.id);
+    if(!confirm("حذف حساب "+u.name+" نهائياً؟ لا يمكن التراجع."))return;
+    say("جارٍ الحذف…");
+    const res=await fetch(SEND_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:await user.getIdToken(),deleteUid:u.id})});
+    const out=await res.json();
+    if(!out.ok)return say("لم يُحذف الحساب: "+out.message,true);
+    await deleteDoc(doc(db,"users",u.id)); await admin(); say("تم حذف الحساب نهائياً.");
+  });
+}
+</script>
+</body>
+</html>
