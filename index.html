@@ -287,8 +287,23 @@ async function addGroups(students){
   <select id="msgTo" aria-label="المرسل إليه">${opts([["","كل طلاب الشعبة"],...group.map(x=>[x.id,x.name])],"")}</select>
   <textarea id="msgText" rows="3" aria-label="نص الرسالة" placeholder="اكتب الرسالة" style="width:100%;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px"></textarea>
   <button class="go" id="send">إرسال</button></div>
-  <h3>الرسائل المرسلة</h3>${msgRows(msgs,true)}</section>`);
+  <h3>الرسائل المرسلة</h3>${msgRows(msgs,true)}<h3>حذف الشعبة</h3><p><button class="bad" id="delCls" style="width:100%">حذف شعبة ${esc(grpCls)} نهائياً</button></p></section>`);
   on("#grp",async el=>{grpCls=el.value;await admin()},"change");
+  on("#delCls",async()=>{
+    const c=grpCls;
+    const typed=prompt(`سيُحذف ${group.length} طالباً مع غيابهم وعلاماتهم وبرنامج الشعبة وملفاتها. لا يمكن التراجع.\nللتأكيد اكتب اسم الشعبة: ${c}`);
+    if(typed===null)return;
+    if(typed.trim()!==c)return say("الاسم غير مطابق، لم يُحذف شيء.",true);
+    say("جارٍ الحذف… لا تغلق التطبيق.");
+    const drop=async(name,field,value)=>{for(const x of await list(name,where(field,"==",value)))await deleteDoc(doc(db,name,x.id))};
+    for(const name of ["messages","exams","files","fileParts","records"])await drop(name,"cls",c);
+    for(const x of group){await drop("records","sid",x.id);await drop("ranks","sid",x.id);await deleteDoc(doc(db,"students",x.id))}
+    await deleteDoc(doc(db,"schedules",encodeURIComponent(c)));
+    for(const t of await list("users",where("role","==","teacher")))
+      if((t.classes||[]).includes(c))await setDoc(doc(db,"users",t.id),{classes:t.classes.filter(k=>k!==c)},{merge:true});
+    grpCls="";child="";
+    await admin(); say("تم حذف الشعبة. حسابات الأهالي تجدها في «الحسابات» ضمن «بلا شعبة».");
+  });
   on("#rankMonth",async el=>{month=el.value||month;await admin()},"change");
   on("#calc",async()=>{
     const recs=await list("records",where("date",">=",month+"-01"),where("date","<=",month+"-31"));
