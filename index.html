@@ -517,6 +517,36 @@ async function addFiles(classes,canSend,again){
   });
 }
 
+/* ---------- النسخ الاحتياطي ---------- */
+const BACKUP=["students","users","records","schedules","exams","messages","notices","ranks"];
+function addBackup(){
+  view.firstElementChild.insertAdjacentHTML("afterend",`<section data-tab="نسخة احتياطية"><h2>نسخة احتياطية</h2>
+  <p class="note">تشمل الطلاب والحسابات والغياب والعلامات والبرامج والرسائل، ولا تشمل الملفات المرفوعة ولا كلمات المرور.</p>
+  <p><button class="go" id="bkSave">تنزيل نسخة احتياطية</button></p>
+  <h3>استعادة</h3><div class="form"><input type="file" id="bkFile" accept=".json,application/json" aria-label="ملف النسخة">
+  <button id="bkLoad">استعادة من الملف</button></div></section>`);
+  on("#bkSave",async()=>{
+    say("جارٍ تجهيز النسخة…");
+    const data={app:"tareeq",date:iso(new Date())};
+    for(const c of BACKUP)data[c]=await list(c);
+    download(new Blob([JSON.stringify(data)],{type:"application/json"}),`tareeq-backup-${data.date}.json`);
+    say("تم تنزيل النسخة. احفظها في مكان آمن.");
+  });
+  on("#bkLoad",async()=>{
+    const file=$("#bkFile").files[0];
+    if(!file)return say("اختر ملف النسخة أولاً.",true);
+    let data;try{data=JSON.parse(await file.text())}catch{data=null}
+    if(data?.app!=="tareeq")return say("هذا ليس ملف نسخة لهذا التطبيق.",true);
+    if(!confirm("استعادة نسخة "+data.date+"؟ ستعيد المحذوف، وتستبدل ما تغيّر بعدها بالقيم القديمة."))return;
+    say("جارٍ الاستعادة… لا تغلق التطبيق.");
+    for(const c of BACKUP)for(const {id,...x} of data[c]||[]){
+      if(c==="users"&&x.role==="admin")continue;
+      await setDoc(doc(db,c,id),x);
+    }
+    await admin(); say("تمت الاستعادة.");
+  });
+}
+
 /* ---------- تصنيف الحسابات ---------- */
 let accGrp="";
 function accountsHtml(students,users){
@@ -643,6 +673,7 @@ function addReport(students){
 let tab="";
 const icon=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONS={
+"نسخة احتياطية":"M12 3v12M8 11l4 4 4-4M4 17v4h16v-4",
 "الملفات":"M3 6h6l2 2h10v11H3zM12 17v-6M9 14l3-3 3 3",
 "حسابات الشعبة":"M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M18 8v6M15 11h6",
 "تقرير الشعبة":"M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z",
@@ -830,6 +861,7 @@ async function admin(){
   addBulk(students,users);
   addReport(students);
   addPassword();
+  addBackup();
   await showRank(child);
   on("#addS",async()=>{
     const name=$("#sn").value.trim(), c=$("#sc").value.trim();
