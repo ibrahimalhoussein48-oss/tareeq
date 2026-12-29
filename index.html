@@ -184,6 +184,11 @@ function login(){
   });
 }
 
+// يقرأ سجلات الشهر المعروض فقط. إلى أن يُنشأ الفهرس في Firebase يقرأ السجل كاملاً
+async function monthRecords(sid){
+  try{return await list("records",where("sid","==",sid),where("date",">=",month+"-01"),where("date","<=",month+"-31"))}
+  catch(e){if(e.code!=="failed-precondition")throw e;console.warn(e);return list("records",where("sid","==",sid))}
+}
 /* ---------- التقرير الشهري ---------- */
 function report(records){
   const m=records.filter(r=>r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -739,7 +744,7 @@ async function parent(){
   const snaps=await Promise.all((me.children||[]).map(id=>getDoc(doc(db,"students",id))));
   const kids=snaps.filter(s=>s.exists()).map(s=>({id:s.id,...s.data()}));
   if(!kids.some(k=>k.id===child))child=kids[0]?.id||"";
-  const records=child?await list("records",where("sid","==",child)):[];
+  const records=child?await monthRecords(child):[];
   view.innerHTML=header()+(child?`<h2>التقرير الشهري</h2><div class="form"><select id="child" aria-label="الطالب">${opts(kids.map(k=>[k.id,k.name]),child)}</select></div>${monthPick()}${report(records)}`:`<p>لا يوجد طلاب مرتبطون بحسابك. راجع الإدارة.</p>`);
   bindOut();
   on("#child",async el=>{child=el.value;await parent()},"change");
@@ -796,7 +801,7 @@ async function admin(){
   const [students,users]=await Promise.all([list("students"),list("users")]);
   students.sort(byName); users.sort(byName);
   const roles={admin:"إدارة",teacher:"مدرس",parent:"ولي أمر"};
-  const records=child?await list("records",where("sid","==",child)):[];
+  const records=child?await monthRecords(child):[];
   view.innerHTML=header()+`<h2>إضافة طالب</h2><div class="form">
   <input id="sn" placeholder="اسم الطالب" aria-label="اسم الطالب"><input id="sc" placeholder="الشعبة" aria-label="الشعبة">
   <button class="go" id="addS">إضافة الطالب</button></div>
